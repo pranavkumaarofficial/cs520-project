@@ -1,0 +1,72 @@
+# RQ1: Do projects keep spec-driving?
+
+Part of *Plans Lag Code: Does Spec-Driven Development Stick?* (CS 520 / MSR 2027 Mining Challenge).
+
+**RQ1.** How often do repositories stop updating their specs while development continues,
+how quickly, and does it differ by SDD tool or by how the tool was adopted?
+
+## Design
+
+**Follow-up past the snapshot.** SpecMine's commit histories stop at 2026-07-11. We re-mine
+every cohort repo from a blobless git clone, which gives spec commits *and* development
+commits from the same source up to the mining date (Nov 2026). Taking only development
+activity from a second source would make every repo look like it dropped specs right
+after the snapshot.
+
+**Definitions.**
+
+| Term | Definition |
+|---|---|
+| Spec commit | non-bot, non-merge commit on the default branch touching a path of *any* SDD tool (`.specify/`, `openspec/`, `.kiro/specs/`, `specs/**.md`, smaller tools), or a directory that holds a SpecMine spec file. Any tool counts, so switching tools is not dropout. |
+| Development commit | non-bot, non-merge commit touching at least one non-spec, non-doc, non-lockfile path |
+| Start | the repo's first spec commit |
+| Gap | a fully observed window of G days (60 / **90** / 120) after a spec commit with no further spec commit |
+| Event 1: spec dropout | first gap during which at least K = 5 development commits land |
+| Event 2: project dormant | first gap with fewer than K development commits (the whole project went quiet) |
+| Censored | no gap that ends before the mining date; censored at (mining date − G) |
+| Event time | days from start to the last spec commit before the gap |
+| Relapse | a spec commit after the gap |
+| Removal | the last spec commit only deletes spec files |
+| Native / retrofit | first spec commit within 14 days of repo creation / later |
+
+Events 1 and 2 are **competing risks**. We report cumulative incidence (Aalen–Johansen)
+for each, plus cause-specific log-rank tests by tool and by adoption mode.
+
+**Cohort.** SpecMine repos whose dominant `spec_tool` is a real SDD workflow (OpenSpec,
+Spec Kit, Kiro, other named tools, generic `specs/` folders). Path buckets
+(`adhoc_other`, `docs_embedded`, `root_bare`) and agent command files named `spec.md`
+(editor and agent command folders) are excluded. No forks, archived
+repos or templates. The full run uses ≥10 stars, with sensitivity at 1 and 100.
+
+**Validation.** (1) Recall of our path detector against SpecMine's own per-file commit
+histories before the cutoff. (2) Manual labelling of 40 repos stratified by outcome.
+
+## Run
+
+```bash
+python -m venv .venv && .venv/Scripts/pip install duckdb pandas pyarrow lifelines matplotlib
+# data/specmine-official/data/*.parquet from https://github.com/shyamagarwal13/specmine-official
+python -m rq1.cohort   --name sample          # cohort + filter funnel
+python -m rq1.mine_git --name sample          # blobless clones -> out/commits/*.parquet (resumable)
+python -m rq1.survival --name sample          # outcomes, summary tables, figures for G = 60/90/120
+python -m rq1.validate --name sample          # detector agreement + spot-check sample
+```
+
+## Status
+
+- [x] Pipeline on the 500-repo sample (not representative; star-curated): 330 repos analysed
+- [x] Detector agreement: 99.6% recall on SpecMine's own pre-cutoff spec commits
+- [x] Full SpecMine cohort, ≥10 stars: 1,231 repos, 1,192 analysed (Nov 13); detector recall 99.1%
+- [ ] Kiro in the full run (needs repo metadata from the GitHub API)
+- [ ] Precision check of the detector: it flags ~2.8x the commits SpecMine lists
+- [ ] Cox model: tool + adoption mode + contributors + stars
+- [ ] Manual spot check (40 repos), second rater on 10
+- [ ] Freeze numbers (Nov 25)
+
+## Threats
+
+Survivorship (repos that deleted specs before July are not in SpecMine, so dropout rates
+are lower bounds); repos deleted or made private since July (reported in the funnel);
+default branch only; agent-authored commits count as development; short follow-up
+(adoption is mostly 2026); tool rhythms differ (OpenSpec archives touch living specs on
+every change, Spec Kit writes per feature).

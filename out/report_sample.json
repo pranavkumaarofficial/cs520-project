@@ -1,0 +1,26 @@
+{
+  "90": {
+    "status": {
+      "ok": 330,
+      "no_spec_in_git": 2,
+      "too_young": 1
+    },
+    "logrank_tool_p": 0.09367643460763314,
+    "logrank_adoption_p": 0.8933729639822916,
+    "overall": {
+      "all": "all",
+      "n": 330,
+      "dropout": 110,
+      "dormant": 80,
+      "censored": 140,
+      "one_shot": 16,
+      "relapsed": 62,
+      "removed": 14,
+      "cif1_90d": 0.191,
+      "cif2_90d": 0.173,
+      "cif1_180d": 0.332,
+      "cif2_180d": 0.216,
+      "median_days_to_dropout": 248.19457175925925
+    }
+  }
+}

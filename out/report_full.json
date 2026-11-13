@@ -1,0 +1,74 @@
+{
+  "60": {
+    "status": {
+      "ok": 1192,
+      "no_spec_in_git": 9,
+      "too_young": 1
+    },
+    "logrank_tool_p": 2.6168424587819087e-05,
+    "logrank_adoption_p": 0.7655217262921448,
+    "overall": {
+      "all": "all",
+      "n": 1192,
+      "dropout": 559,
+      "dormant": 456,
+      "censored": 177,
+      "one_shot": 173,
+      "relapsed": 417,
+      "removed": 102,
+      "cif1_90d": 0.318,
+      "cif2_90d": 0.28,
+      "cif1_180d": 0.398,
+      "cif2_180d": 0.313,
+      "median_days_to_dropout": 78.15383101851852
+    }
+  },
+  "90": {
+    "status": {
+      "ok": 1192,
+      "no_spec_in_git": 9,
+      "too_young": 1
+    },
+    "logrank_tool_p": 3.395253055604864e-06,
+    "logrank_adoption_p": 0.5828331346986841,
+    "overall": {
+      "all": "all",
+      "n": 1192,
+      "dropout": 491,
+      "dormant": 393,
+      "censored": 308,
+      "one_shot": 153,
+      "relapsed": 272,
+      "removed": 89,
+      "cif1_90d": 0.274,
+      "cif2_90d": 0.24,
+      "cif1_180d": 0.372,
+      "cif2_180d": 0.277,
+      "median_days_to_dropout": 119.76835648148148
+    }
+  },
+  "120": {
+    "status": {
+      "ok": 1192,
+      "no_spec_in_git": 9,
+      "too_young": 1
+    },
+    "logrank_tool_p": 0.0010302275443645405,
+    "logrank_adoption_p": 0.7591124074927278,
+    "overall": {
+      "all": "all",
+      "n": 1192,
+      "dropout": 426,
+      "dormant": 332,
+      "censored": 434,
+      "one_shot": 139,
+      "relapsed": 172,
+      "removed": 69,
+      "cif1_90d": 0.249,
+      "cif2_90d": 0.212,
+      "cif1_180d": 0.358,
+      "cif2_180d": 0.246,
+      "median_days_to_dropout": 144.67984953703703
+    }
+  }
+}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+data/
+out/clones/
+# per-commit author names/emails: personal data, never commit
+out/commits/
+out/*.log
+*.pyc
+.DS_Store
+# per-repo intermediates: regenerate with the scripts
+out/*.parquet
+out/mine_status_*.csv
+out/agreement_*.csv
