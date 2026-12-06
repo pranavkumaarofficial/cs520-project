@@ -33,3 +33,12 @@ Hypothesis (unverified): much of the "unfinished" signal is tool boilerplate. Ea
 4. Wilson CIs, clean table, slides. Stop adding features.
 
 Fallback if short on time: skip Spec Kit stripping; present OpenSpec as the worked example with Spec Kit raw rates only.
+
+## Status (Dec 6, 2026)
+All RQ3 scope done on the full SpecMine release; see `RQ3_REPORT_SECTION.md` for method, results, validation and limitations.
+- [x] Flag definitions (broad + strict), strip-and-recompute, repo-bootstrap CIs
+- [x] Full corpus (470,795 specs), filters, sensitivity at >=0/1/10/100 stars
+- [x] Kiro (sample only: full release has no Kiro text)
+- [x] Manual validation: 2 rounds of 100 (labels by Claude, **team member to spot-check**)
+- [ ] Someone other than the labeler checks ~20 of the 200 labels (`results/rq3_v2_validation_round*.csv`)
+- [ ] Paste table and figure into the final report (`results/rq3_v2_raw_vs_stripped.png`)

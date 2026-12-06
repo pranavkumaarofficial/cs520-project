@@ -1,0 +1,7 @@
+round,group,n,correct,precision,lo,hi
+"round1 (rules v2a, sample-repo draw, seed 520)",residual_strict,50,21,0.42,0.294,0.558
+"round1 (rules v2a, sample-repo draw, seed 520)",broad_only_dropped,25,24,0.96,0.805,0.993
+"round1 (rules v2a, sample-repo draw, seed 520)",stripped_to_clean,25,24,0.96,0.805,0.993
+"round2 (final rules, held-out non-sample repos, seed 521)",residual_strict,50,37,0.74,0.604,0.841
+"round2 (final rules, held-out non-sample repos, seed 521)",broad_only_dropped,25,23,0.92,0.75,0.978
+"round2 (final rules, held-out non-sample repos, seed 521)",stripped_to_clean,25,25,1.0,0.867,1.0
