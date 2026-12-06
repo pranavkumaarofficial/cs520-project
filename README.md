@@ -79,15 +79,16 @@ How many specs carry unfinished markers (TBD, TODO, `[NEEDS CLARIFICATION]`) onc
 themselves is removed? Method, results, validation and limitations: [RQ3_REPORT_SECTION.md](RQ3_REPORT_SECTION.md).
 Slides: `results/RQ3_final_slides.md`. Status checklist: [RQ3_PLAN.md](RQ3_PLAN.md).
 
-Needs `pandas pyarrow numpy matplotlib` and the SpecMine v1.0 files `data/spec_files.parquet`,
-`data/spec_content_features.parquet`, `specs.jsonl.gz` (Zenodo, doi 10.5281/zenodo.22102779) under `data/specmine-full/`.
+Full step-by-step guide: [RQ3_HOWTO.md](RQ3_HOWTO.md).
 
 ```bash
+pip install pandas pyarrow numpy matplotlib
+python scripts/rq3_download.py                                          # ~1.7 GB from Zenodo -> data/specmine-full/
 python scripts/rq3_v2.py data/specmine-full results full --stars 10     # tables + sensitivity (~2 min)
 python scripts/rq3_v2.py data/specmine-official results sample --stars 0   # sample, includes Kiro
 python scripts/rq3_figure.py                                             # results/rq3_v2_raw_vs_stripped.png
 ```
 
 - [x] Full corpus, filters, sensitivity (>=0/1/10/100 stars); Kiro on the sample only
-- [x] Manual validation, 2 x 100 specs (labels by Claude)
-- [ ] Teammate spot-checks ~20 of the 200 labels in `results/rq3_v2_validation_round*.csv`
+- [x] Manual validation, 2 x 100 specs (labels by Claude), spot-check of 28 (1 corrected)
+- [ ] Optional: a teammate labels ~20 for inter-rater agreement
