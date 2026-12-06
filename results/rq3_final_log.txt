@@ -1,0 +1,13 @@
+                              n  repos   raw  raw_lo  raw_hi  stripped  str_lo  str_hi
+tool     role                                                                         
+openspec living            4985    130  32.3    23.4    42.0       1.0     0.6     1.8
+         archived         14708    126   0.6     0.2     1.4       0.2     0.1     0.3
+         change_proposal   2196     93   0.2     0.0     0.5       0.2     0.0     0.5
+speckit  feature           1781     81   7.1     4.3    10.5       4.5     2.7     6.5
+
+speckit config flagged specs: 5
+1 | | `CommandBarStyle` | 🟡 Medium | ⚠️ **GAP** — Noted in Simple's `_Resources.xaml` TODO |
+1 | ### TODO Controls (from _Resources.xaml comments)
+1 | - `getDiagnostics()` in `TanaEmbeddingService` returns hardcoded `{ version: "unknown", to
+1 | - [ ] Check for TODO/FIXME comments with sensitive info
+1 | **A**: TBD - need to investigate resona API
