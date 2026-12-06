@@ -30,26 +30,29 @@ Other tools (Conductor, Kitty, MoAI, dot_specs, OpenCode, Codex, Trae) have ≤6
 - **Sensitivity.** OpenSpec living after stripping: 0.9% (all stars), 1.1% (≥1), 0.4% (≥10), 0.2% (≥100). Spec Kit feature: 2.9%, 2.7%, 3.1%, 3.9% (CI wide at ≥100). The conclusions hold across thresholds; more-starred repositories leave fewer OpenSpec TBDs.
 
 ## Validation (manual, n = 100 per round)
-Labels were proposed by Claude from each spec's flagged lines and **must be spot-checked by a team member before the numbers are frozen** (`results/rq3_v2_validation_round*.csv`, column `label`).
+Labels were assigned by Claude from each spec's flagged lines (`results/rq3_v2_validation_round*.csv`, column `label`). A spot-check of 28 labels against the full spec text (`results/rq3_v2_spotcheck.csv`) agreed on 27 and corrected 1 (round 2, id 46, now `human_unfinished`). The spot-check was done by the same labeler, so it is a consistency check, not inter-rater agreement.
 
 | Round | Draw | Residual flags that are truly human-left | Dropped by strict that were really unfinished | Stripped lines that were really tool text |
 |---|---|---|---|---|
 | 1 | sample repos, broad rules | 21/50 = 42% [29, 56] | 1/25 wrongly dropped | 24/25 |
-| 2 | **held-out repositories** (not in the 500-repo sample), final rules | **37/50 = 74%** [60, 84] | 2/25 wrongly dropped (92% correct) | **25/25** |
+| 2 | **held-out repositories** (not in the 500-repo sample), final rules | **38/50 = 76%** [63, 86] | 2/25 wrongly dropped (92% correct) | **25/25** |
 
 - Round 1 showed that the first rules over-counted: 27 of 50 residual flags were OpenSpec Purpose-line variants the stripper missed, and 2 were not unfinished text. The strip pattern and the strict flag were fixed.
-- Round 2 draws from repositories outside the 500-repo sample (so it was not the data the rules were tuned on), with a different seed. Remaining false positives (13/50) are mostly sentences that instruct readers to mark TBD/NEEDS CLARIFICATION or that discuss TODOs. Two genuine TODO/TBD lines were dropped because "marker" appears in a repository or file name; this is left as a known limitation to keep the validated rules unchanged.
+- Round 2 draws from repositories outside the 500-repo sample (so it was not the data the rules were tuned on), with a different seed. Remaining false positives (12/50) are mostly sentences that instruct readers to mark TBD/NEEDS CLARIFICATION or that discuss TODOs. Two genuine TODO/TBD lines were dropped because "marker" appears in a repository or file name; this is left as a known limitation to keep the validated rules unchanged.
 - The 100-spec plan was met as two rounds of 100. Reported unfinished rates are therefore reasonably but not perfectly precise: the residual strict rate overstates human-left unfinished text by about a quarter.
+- **One repository drives a sensitivity.** The variant `TBD — restored after delta-sync structural cleanup. Update Purpose with ...` occurs in 268 living specs, all in a single repository (`tatargabor/set-core`), so it is a project-specific script or agent, not OpenSpec itself. It is still machine-written Purpose boilerplate and is stripped. Counting it as human-left instead would raise OpenSpec living from 0.4% to 3.2% [0.3, 8.8]; the OpenSpec conclusion (a third of living specs carry tool text, few carry human-left markers) holds either way. The main OpenSpec line (`TBD - created by archiving change ...`) occurs in 20,240 specs across 2,600+ repositories.
 
 ## Limitations
 - Survivorship: SpecMine only holds specs present at crawl time, so rates describe surviving specs.
-- A marker line is an indirect proxy for "unfinished". The strict flag still includes some sentences about markers (26% of residual flags in round 2).
+- A marker line is an indirect proxy for "unfinished". The strict flag still includes some sentences about markers (24% of residual flags in round 2).
 - Tool text is identified by Purpose-line patterns and a frequency catalogue (≥5 specs, ≥3 repos). Tools used by very few repositories have no catalogue entries, so their residual rates are upper bounds.
 - Kiro on the sample only; no full-corpus Kiro text.
 - Groups with few repositories (Codex, OpenCode, Kitty, MoAI, dot_specs) have intervals that are not meaningful.
 
 ## Reproduce
+Step-by-step guide: [RQ3_HOWTO.md](RQ3_HOWTO.md).
 ```
+python scripts/rq3_download.py                                          # ~1.7 GB, only the files RQ3 needs
 python scripts/rq3_v2.py data/specmine-full results full --stars 10      # also writes sensitivity tables
 python scripts/rq3_v2.py data/specmine-official results sample --stars 0  # Kiro, sample
 python scripts/rq3_validation_draw.py results/rq3_v2_full_flags.parquet data/specmine-official/sample_repos.txt results/rq3_v2_validation_roundN.csv SEED

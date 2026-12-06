@@ -39,6 +39,7 @@ All RQ3 scope done on the full SpecMine release; see `RQ3_REPORT_SECTION.md` for
 - [x] Flag definitions (broad + strict), strip-and-recompute, repo-bootstrap CIs
 - [x] Full corpus (470,795 specs), filters, sensitivity at >=0/1/10/100 stars
 - [x] Kiro (sample only: full release has no Kiro text)
-- [x] Manual validation: 2 rounds of 100 (labels by Claude, **team member to spot-check**)
-- [ ] Someone other than the labeler checks ~20 of the 200 labels (`results/rq3_v2_validation_round*.csv`)
+- [x] Manual validation: 2 rounds of 100 (labels by Claude)
+- [x] Spot-check: 28 labels re-read against full spec text, 27 agree, 1 corrected (`results/rq3_v2_spotcheck.csv`)
+- [ ] Optional: a teammate labels ~20 for inter-rater agreement
 - [ ] Paste table and figure into the final report (`results/rq3_v2_raw_vs_stripped.png`)

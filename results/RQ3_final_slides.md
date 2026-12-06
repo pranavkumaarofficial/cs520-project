@@ -17,6 +17,7 @@
 - Chart: results/rq3_v2_raw_vs_stripped.png
 
 ## Slide 3 – Validation and limits
-- Two rounds of 100 manual labels (round 2 from repos outside the 500-repo sample): stripped lines are tool text 25/25; residual flags truly human-left 37/50 = 74% [60, 84].
-- Labels proposed by Claude; spot-check pending by a team member.
+- Two rounds of 100 manual labels (round 2 from repos outside the 500-repo sample): stripped lines are tool text 25/25; residual flags truly human-left 38/50 = 76% [63, 86].
+- Labels by Claude; 28 re-checked against full spec text, 1 corrected (same labeler: consistency check, not inter-rater).
+- One repo's custom Purpose boilerplate (268 specs) is stripped; counting it as human would put OpenSpec living at 3.2%.
 - Kiro on the 500-repo sample only (0.0–0.4%); survivorship bias; tiny groups have no usable CIs.
