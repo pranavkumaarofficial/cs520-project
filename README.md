@@ -73,6 +73,25 @@ every change, Spec Kit writes per feature).
 
 ---
 
+# RQ2: Checkbox honesty
+
+Do checked-off OpenSpec tasks point to code that exists, and how often do unchecked tasks or
+finished changes lag behind work already done? Design, results, validation and threats:
+[rq2/README.md](rq2/README.md). Figure: `out/figures/rq2_exists_full.png`.
+
+```bash
+python -m rq2.fetch                        # full tables from Hugging Face (~1.1 GB)
+python -m rq2.build    --name full         # parse tasks.md, join task-to-code refs
+python -m rq2.analyze  --name full         # cross-tab, rates, sensitivity (>=1/10/100 stars)
+python -m rq2.validate --name full --score # precision of the validation labels
+```
+
+- [x] Full corpus (>=10 stars: 37,233 task references, 442 repos), sensitivity at 1 and 100
+- [x] Validation: 100 "checked but missing" cases, precision 33%; 60 action tags, 83% (labels by Kiro)
+- [ ] A teammate re-labels ~20 cases for inter-rater agreement
+
+---
+
 # RQ3: Unfinished specs
 
 How many specs carry unfinished markers (TBD, TODO, `[NEEDS CLARIFICATION]`) once text the tools write
