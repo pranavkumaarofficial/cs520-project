@@ -1,0 +1,156 @@
+tool_line,n_specs,n_repos
+- [x] No [NEEDS CLARIFICATION] markers remain,1008,496
+"[Add more user stories as needed, each with an assigned priority]",894,580
+1. **Mark all ambiguities**: Use [NEEDS CLARIFICATION: specific question] for any assumption you'd need to make,690,432
+- [ ] No [NEEDS CLARIFICATION] markers remain,620,395
+"- **[Entity 2]**: [What it represents, relationships to other entities]",604,409
+"1. **Given** [initial state], **When** [action], **Then** [expected outcome]",588,395
+"- **[Entity 1]**: [What it represents, key attributes without implementation]",578,391
+"- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]",577,388
+- What happens when [boundary condition]?,577,391
+- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified],576,389
+- How does system handle [error scenario]?,569,385
+"2. **Given** [initial state], **When** [action], **Then** [expected outcome]",545,368
+**Created**: [DATE],517,348
+# Feature Specification: [FEATURE NAME],510,343
+[Describe this user journey in plain language],510,336
+**Why this priority**: [Explain the value and why it has this priority level],508,332
+**Independent Test**: [Describe how this can be tested independently],499,327
+### User Story 3 - [Brief Title] (Priority: P3),498,329
+### User Story 2 - [Brief Title] (Priority: P2),475,317
+### User Story 1 - [Brief Title] (Priority: P1),474,314
+"**Independent Test**: [Describe how this can be tested independently - e.g., ""Can be fully tested by [specific action] and delivers [specific value]""]",464,306
+TBD,302,79
+[Describe the main user journey in plain language],71,55
+"- [TBD: other governance-gated actions — goal changes, firing Agents?]",62,60
+"The Board sets Company-level budgets. The CEO can set budgets for Agents below them, and every manager Agent can do the same for their reports. How this cascading budget delegation works in practice is TBD, but the permission structure supports it. The Board can manually override any budget at any level.",60,58
+Owner: TBD,56,3
+- TODO: Persist retry queue and session metadata across process restarts.,46,45
+- TODO: Make observability settings configurable in workflow front matter without prescribing UI,44,43
+- TODO: Add first-class tracker write APIs (comments/state transitions) in the orchestrator instead,44,43
+- TBD,39,11
+## TODO,39,28
+- TODO: Add pluggable issue tracker adapters beyond Linear.,37,36
+issue_number: TBD,35,4
+TBD - created by archiving change build-frontend-ui. Update Purpose after archive.,35,5
+## [NEEDS CLARIFICATION],32,11
+- `TODO.md`,31,4
+- TODO,24,7
+"- **AND** looks for: TODO/FIXME comments, missing error handling, functions without tests, outdated dependencies, type: any in TypeScript, console.log in production code, missing input validation",23,13
+[Describe how things work today. What are the limitations? What workarounds exist? Include specific examples.],21,14
+[Describe the ideal solution. How should things work after implementation? What specific improvements will users see?],21,14
+TBD - created by archiving change foundation-setup. Update Purpose after archive.,20,4
+<!-- TODO break up this explanation into caller-side and callee-side,20,20
+- Place your code immediately below the `TODO:` comment.,19,8
+"You will see `TODO` items in the given code, that directs where to put your code to complete the assessment.",19,8
+- Each `TODO:` comment will describe the expected functionality your code is to provide.,19,8
+"TODO: define indent, outdent, semicolon, newline, eof",19,19
+<!-- TODO tighten up this section -->,18,18
+TODO: specify `%e` and `%f` more precisely.,18,18
+"TODO: resolve position of +x, -x, and 'not x' in grammar: Operand or UnaryExpr?",18,18
+TBD - created by archiving change add-baseline-specs. Update Purpose after archive.,17,3
+TODO,17,17
+- [X] No [NEEDS CLARIFICATION] markers remain,16,13
+TBD - created by archiving change bootstrap-foundation. Update Purpose after archive.,16,4
+TBD.,16,9
+TBD - created by archiving change redis-cluster-coordination. Update Purpose after archive.,15,3
+TBD - created by archiving change email-otp-verification. Update Purpose after archive.,15,5
+TBD - created by archiving change add-auth-rbac. Update Purpose after archive.,15,5
+## Needs Clarification,14,5
+- `Do NOT change any of the code outside of a TODO: comment`.,13,7
+- [x] No `[NEEDS CLARIFICATION]` markers remain,13,5
+TBD - created by archiving change switch-default-database-to-postgres. Update Purpose after archive.,13,3
+- Zero Lorem Ipsum,13,13
+**Owner:** TBD,13,4
+TBD - created by archiving change add-interactive-show-command. Update Purpose after archive.,13,7
+TBD - created by archiving change c-23-frontend-coordinacion. Update Purpose after archive.,12,4
+<!-- TODO add some example diagrams -->,12,12
+<!-- TODO link to code -->,12,12
+TBD - created by archiving change rbac-permisos-finos. Update Purpose after archive.,10,3
+"- **MARK ALL AMBIGUITIES:** If a detail cannot be confirmed by the user, you MUST use the `[NEEDS CLARIFICATION: your specific question]` tag directly in the draft. Example: ""The user should see an error message. [NEEDS CLARIFICATION: What should the exact text of the error message be?]""",10,10
+TBD - created by archiving change auth-sync-tabs. Update Purpose after archive.,10,5
+TBD - created by archiving change refine-plugin-capability-boundaries. Update Purpose after archive.,10,3
+- Identify what is **already clear** from these documents versus what **needs clarification**. You will use this extracted context to avoid asking questions whose answers are already documented.,10,10
+"""Lorem ipsum dolor\nsit amet.""",9,9
+> Lorem ipsum dolor,9,9
+TBD - created by archiving change simplify-upload-storage-path. Update Purpose after archive.,9,3
+"""Lorem ipsum dolor""",9,9
+"- **Self-action errors**: ""Cannot [action] yourself"" for self-targeting operations (friend request, block, report)",9,9
+"The 3 ADRs declared as `Status: deferred` in `docs/adr/` (ADR-017 CCD embeddings semánticos, ADR-024 prompt reflexivo runtime, ADR-026 botón insertar código tutor) SHALL each have a comment-flag at the relevant code site using the format `# Deferred: ADR-XXX / <milestone> — <one-line reason>`. The prefix `# Deferred:` MUST be grep-able and uniform.",9,5
+"str ""Lorem ipsum dolor""",9,9
+**Owner**: TBD,9,5
+*TODO: seccomp work is being done to find a good default config*,9,7
+TBD - created by archiving change add-installer-script. Update Purpose after archive.,8,7
+- ✅ No [NEEDS CLARIFICATION] markers remain,8,3
+- **AND** ordering SHALL continue to be determined solely by explicit `dependsOn` relationships,8,8
+---[Describe this user journey in plain language],7,5
+(TBD),7,3
+TBD - created by archiving change c-09-padron-ingesta-moodle. Update Purpose after archive.,7,3
+TBD - created by archiving change remove-sqlite-support. Update Purpose after archive.,7,3
+TBD - created by archiving change add-change-commands. Update Purpose after archive.,7,7
+TBD - created by archiving change add-i18n-support. Update Purpose after archive.,7,6
+"For similar reasons to `multiple`, the native `size` attribute is not supported out of the box. It also has very limited styling support, and therefore also has little benefit over the native `<select size=""N"">`. The Listbox (TODO: confirm name) component is an alternative to using the `size` attribute on a `<select>`.",7,6
+TODO:,7,7
+- [x] No [NEEDS CLARIFICATION] markers remain (all resolved),7,6
+TBD: Replace as slots inside TeachingPopoverBody?,7,7
+sai_multicast_api_t | L3 Multicast groups | Optional | TBD,6,6
+TBD: Link to Migration guide,6,6
+"→ If any [NEEDS CLARIFICATION]: WARN ""Spec has uncertainties""",6,6
+TBD - created by archiving change plugin-workspace-management. Update Purpose after archive.,6,3
+TBD - created by archiving change port-firewall-to-react. Update Purpose after archive.,6,6
+"| content outside before field | `prefix?: string`, `onRenderPrefix` | n/a | TBD (deferred) |",6,6
+"| content outside after field | `suffix?: string`, `onRenderSuffix` | n/a | TBD (deferred) |",6,6
+| clearable | n/a | `clearable?: boolean` | TBD (deferred) |,6,6
+sai_tunnel_api_t | Tunneling | Optional | TBD,6,6
+sai_dcb_api_t | Datacenter bridging | Optional | TBD,6,6
+sai_policer_api_t | Policer | Optional | TBD,6,6
+TBD - created by archiving change weiwudi-vite-pnpm. Update Purpose after archive.,6,3
+TBD - created by archiving change roadmap-phase-1. Update Purpose after archive.,6,3
+TBD - created by archiving change web-ui. Update Purpose after archive.,6,3
+TBD - created by archiving change tenant-permission-boundary-hardening. Update Purpose after archive.,6,3
+sai_openflow_api_t | Openflow 1.x | Optional | TBD,6,6
+TBD - created by archiving change improve-validate-error-messages. Update Purpose after archive.,6,6
+TBD - created by archiving change plugin-dependency-management. Update Purpose after archive.,6,3
+> TODO Discuss v0 `shouldDismissOnWindowFocus` ?,6,6
+TBD - created by archiving change improve-agent-instruction-usability. Update Purpose after archive.,6,6
+"> TODO Discuss: v0 `unstable`props supported out of the box ? (pinned, disableTether)",6,6
+## Open Questions / [NEEDS CLARIFICATION],6,6
+"(mostly `TODO`s), **refuse** and tell the user:",6,6
+**I want to** [action],6,4
+- **FR-017**: System MUST automatically prune old conversations after [NEEDS CLARIFICATION: retention period - 30 days? 90 days?],6,4
+- Modify methods of the `SQFliteDbService` class in the `services/db-service.dart` file as per the TODO comments in the file.,6,5
+- Modify methods of the `StockService` class in the `services/stock-service.dart` file as per the TODO comments in the file.,6,5
+- [ ] No [NEEDS CLARIFICATION] markers remain (3 items need clarification),6,6
+- [x] No [NEEDS CLARIFICATION] markers remain (all clarifications resolved),6,6
+- [x] No [NEEDS CLARIFICATION] markers remain (all clarified),6,6
+- `Do NOT change any of the code outside of a TODO: comment unless required`.,6,5
+> TODO Discuss: A11y -> Should only one popup be open at a time or is aria-hidden enough ?,6,6
+> TODO Discuss: dismiss on scroll ?,6,6
+> TODO Discuss: merge position and align props -> no real reason they were separated in v0 in the first place,6,6
+→ Mark with [NEEDS CLARIFICATION: specific question],6,6
+> TODO Discuss: v8 `hidden` `shouldUpdateHidden` prop [#4419](https://github.com/microsoft/fluentui/pull/4419) [#10465](https://github.com/microsoft/fluentui/pull/10465),6,6
+> TODO add extra descriptions to diagrams,6,6
+> TODO convert these diagrams to excalidraw or smth that is text format,6,6
+TBD - created by archiving change explicit-service-dependency-injection. Update Purpose after archive.,6,3
+TBD - created by archiving change decouple-workspace-plugin-routes. Update Purpose after archive.,6,3
+TBD - created by archiving change c-20-perfil-y-mensajeria-interna. Update Purpose after archive.,6,3
+TBD - created by archiving change add-mcp-server. Update Purpose after archive.,6,6
+TBD - created by archiving change add-transcription-proxy-compat. Update Purpose after archive.,6,6
+> TODO Discuss: v8 `onPositioned`,6,6
+TBD - created by archiving change refactor-plugin-package-boundaries. Update Purpose after archive.,5,3
+# TODO,5,4
+## TODO List,5,5
+**Acceptance Scenarios**:### User Story 3 - [Brief Title] (Priority: P3),5,4
+**Confirmed on:** [DATE],5,4
+- **AND** annotate optional sections (like `design.md`) with inline TODO comments so users understand when to keep or delete them,5,5
+TBD - created by archiving change add-user-auth. Update Purpose after archive.,5,3
+- **Task**: Represents a single TODO item with the following attributes:,5,4
+- How does the system handle [error scenario]?,5,5
+- [ ] No `[NEEDS CLARIFICATION]` markers remain,5,4
+- [x] No [NEEDS CLARIFICATION] markers remain (all 5 clarifications resolved),5,4
+TBD - created by archiving change add-docker-deployment. Update Purpose after archive.,5,4
+TBD - created by archiving change account-sync. Update Purpose after archive.,5,5
+- [x] No [NEEDS CLARIFICATION] markers remain - **All 6 items clarified in Session 2025-10-01**,5,5
+TBD - created by archiving change extend-ai-multimodal-capabilities. Update Purpose after archive.,5,3
+"- `classifier_classifications_total` (Counter) — labels: `tenant_id`, `appropriation` (alias N4: delegacion_pasiva | apropiacion_superficial | apropiacion_reflexiva), `classifier_config_hash`, `cohort`. **`student_pseudonym` PROHIBIDO** como label. **`template_id` queda como TODO** — requiere lookup `Episode → TareaPractica.template_id` no disponible sin un join extra.",5,5
+- [x] No [NEEDS CLARIFICATION] markers remain - **All clarifications resolved**,5,5

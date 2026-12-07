@@ -1,0 +1,22 @@
+tool_line,n_specs,n_repos
+"[Add more user stories as needed, each with an assigned priority]",31,7
+# Feature Specification: [FEATURE NAME],25,4
+- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified],25,4
+"2. **Given** [initial state], **When** [action], **Then** [expected outcome]",25,4
+"1. **Given** [initial state], **When** [action], **Then** [expected outcome]",25,4
+- What happens when [boundary condition]?,25,4
+- How does system handle [error scenario]?,25,4
+"- **[Entity 2]**: [What it represents, relationships to other entities]",25,4
+### User Story 1 - [Brief Title] (Priority: P1),25,4
+"- **[Entity 1]**: [What it represents, key attributes without implementation]",25,4
+"- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]",25,4
+**Why this priority**: [Explain the value and why it has this priority level],25,4
+**Independent Test**: [Describe how this can be tested independently],25,4
+"**Independent Test**: [Describe how this can be tested independently - e.g., ""Can be fully tested by [specific action] and delivers [specific value]""]",25,4
+**Created**: [DATE],25,4
+### User Story 3 - [Brief Title] (Priority: P3),25,4
+### User Story 2 - [Brief Title] (Priority: P2),25,4
+[Describe this user journey in plain language],25,4
+1. **Mark all ambiguities**: Use [NEEDS CLARIFICATION: specific question] for any assumption you'd need to make,21,6
+- [ ] No [NEEDS CLARIFICATION] markers remain,16,7
+- [x] No [NEEDS CLARIFICATION] markers remain,12,6

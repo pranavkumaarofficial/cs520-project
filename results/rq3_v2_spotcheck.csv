@@ -1,0 +1,29 @@
+round,id,label,spot_check,note
+1,64,wrongly_dropped,agree,
+2,55,correctly_dropped,agree,
+1,2,tool_text_missed,agree*,line occurs in one repo only (see note)
+2,40,false_positive,agree,
+2,52,correctly_dropped,agree,
+2,8,false_positive,agree,
+2,58,wrongly_dropped,agree,
+1,12,human_unfinished,agree,
+1,18,tool_text_missed,agree*,one-repo line
+2,30,human_unfinished,agree,
+2,1,human_unfinished,agree,
+1,17,false_positive,agree,
+1,61,correctly_dropped,agree,
+1,55,correctly_dropped,agree,
+1,63,correctly_dropped,agree,
+2,56,wrongly_dropped,agree,
+2,51,correctly_dropped,agree,
+2,46,false_positive,DISAGREE,"references open items ""see NEEDS CLARIFICATION 4"": still unfinished, should be human_unfinished"
+1,30,false_positive,agree,
+2,2,human_unfinished,agree,
+1,4,human_unfinished,agree,
+2,74,correctly_dropped,agree,
+1,42,human_unfinished,agree,
+1,5,tool_text_missed,agree*,one-repo line
+1,8,tool_text_missed,agree*,one-repo line
+2,42,human_unfinished,agree,
+1,3,human_unfinished,agree,
+2,20,false_positive,agree,
