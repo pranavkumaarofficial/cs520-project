@@ -177,6 +177,56 @@ def precheck(name: str) -> None:
     print(v.hint.value_counts().to_string())
 
 
+RERATE_COLS = ["case_id", "repo_name", "loc", "action", "code_path", "task_text", "anchor_date",
+               "link_task_list", "link_repo_at_anchor", "link_file_at_anchor", "link_file_history",
+               "link_file_today"]
+
+
+def rerate_draw(name: str, n: int = 20, force: bool = False) -> None:
+    """Blind sheet for a second rater: 20 random cases, no first-rater labels or evidence."""
+    out = OUT / f"rq2_rerate_{name}.csv"
+    if out.exists() and not force:
+        print(f"keep existing {out} (use --force to redraw)")
+        return
+    v = pd.read_csv(OUT / f"rq2_validation_{name}.csv", dtype=str, keep_default_na=False)
+    s = v.sample(n, random_state=2027).sort_values("case_id").copy()
+    gh = "https://github.com/" + s.repo_name
+    s["anchor_date"] = s.get("ev_anchor_date", "").str[:10]
+    s["link_task_list"] = s.tasks_at_anchor
+    s["link_repo_at_anchor"] = gh + "/tree/" + s.anchor_sha
+    s["link_file_at_anchor"] = s.file_at_anchor
+    s["link_file_history"] = gh + "/commits/HEAD/" + s.code_path
+    s["link_file_today"] = s.file_at_head
+    s = s[RERATE_COLS].copy()
+    s["label"], s["notes"], s["rater"] = "", "", ""
+    s.to_csv(out, index=False)
+    print(f"{len(s)} cases -> {out}")
+
+
+def kappa(a: pd.Series, b: pd.Series) -> float:
+    po = float((a == b).mean())
+    pe = sum(float((a == c).mean()) * float((b == c).mean()) for c in set(a) | set(b))
+    return round((po - pe) / (1 - pe), 4) if pe < 1 else 1.0
+
+
+def agreement(name: str) -> None:
+    r = pd.read_csv(OUT / f"rq2_rerate_{name}.csv", dtype=str, keep_default_na=False)
+    r = r[r.label.str.strip() != ""]
+    bad = sorted(set(r.label.str.strip()) - set(LABELS))
+    if bad:
+        raise SystemExit(f"unknown labels {bad}; use {LABELS}")
+    v = pd.read_csv(OUT / f"rq2_validation_{name}.csv", dtype=str, keep_default_na=False)
+    m = r[["case_id", "label"]].merge(v[["case_id", "label"]], on="case_id", suffixes=("_rater2", "_rater1"))
+    a, b = m.label_rater2.str.strip(), m.label_rater1.str.strip()
+    res = {"n": len(m),
+           "agreement_6_labels": round(float((a == b).mean()), 4), "kappa_6_labels": kappa(a, b),
+           "agreement_confirmed_vs_not": round(float(((a == "confirmed") == (b == "confirmed")).mean()), 4),
+           "kappa_confirmed_vs_not": kappa(a == "confirmed", b == "confirmed"),
+           "disagreements": m[a != b].to_dict("records")}
+    (OUT / f"rq2_rerate_summary_{name}.json").write_text(json.dumps(res, indent=2))
+    print(json.dumps(res, indent=2))
+
+
 def score(name: str) -> None:
     out = {}
     v = pd.read_csv(OUT / f"rq2_validation_{name}.csv", dtype=str, keep_default_na=False)
@@ -217,7 +267,13 @@ def main() -> None:
     ap.add_argument("--github", action="store_true")
     ap.add_argument("--score", action="store_true")
     ap.add_argument("--precheck", action="store_true")
+    ap.add_argument("--rerate-draw", action="store_true", help="blind 20-case sheet for a second rater")
+    ap.add_argument("--agreement", action="store_true", help="compare second-rater labels with the first")
     a = ap.parse_args()
+    if a.rerate_draw:
+        rerate_draw(a.name, force=a.force)
+    if a.agreement:
+        agreement(a.name)
     if a.precheck:
         precheck(a.name)
     if a.draw:

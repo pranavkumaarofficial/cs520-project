@@ -121,10 +121,10 @@ Figure: `out/figures/rq2_exists_full.png`.
    `mention` that is really an update ("`x.tsx` — extract strings").
 
 **Who labelled.** The AI assistant (Kiro) labelled both sheets from the git evidence and
-the task text on Nov 13. **A team member should review them before the numbers are
-frozen.** Re-labelling 20 random cases and reporting agreement is enough for a second-rater
-check: edit `rq2/labels_full.py`, then run `python -m rq2.labels_full` and
-`python -m rq2.validate --name full --score`.
+the task text on Nov 13. **A team member should check them before the numbers are frozen.**
+Second-rater check: follow [LABELING_GUIDE.md](LABELING_GUIDE.md) on the blind 20-case sheet
+`out/rq2_rerate_full.csv` (seed 2027, first-rater labels hidden). Then run
+`python -m rq2.validate --name full --agreement` for percent agreement and Cohen's kappa.
 
 ## Run
 
