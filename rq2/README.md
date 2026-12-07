@@ -64,9 +64,16 @@ File exists at the anchor commit (rate, 95% repo-bootstrap CI):
 | update (all) | 96.6% [95.4, 97.5] (n=18,290) | 78.4% [66.4, 88.7] (n=1,178) |
 | delete (all) | 25.1% [15.7, 37.1] (n=542) | 36.4% (n=33, too few) |
 
-- **Unsupported checks:** 4.9% [3.8, 6.4] of checked create/update/delete references
-  (4.4% in archived changes, 9.0% in active ones). For checked deletes, 25% of the
-  files are still present.
+- **Unsupported checks (automatic signal):** 4.9% [3.8, 6.4] of checked create/update/delete
+  references (4.4% in archived changes, 9.0% in active ones). For checked deletes, 25% of
+  the files are still present.
+- **Unsupported checks (after validation):** only 33 of 100 sampled "checked but missing"
+  create/update cases hold up (precision 33%, Wilson 95% CI 25–43%). This puts the share of
+  checked create/update tasks whose file never appears at **about 1.5%**
+  (4.5% × 0.33, a rough correction because the sample takes at most 3 cases per repo).
+  Most false alarms are work that did happen: the file was created after the anchor
+  commit (18), or it existed and was removed before the change closed. Others are paths
+  the task names as alternatives, sources to port from, or files in other repositories.
 - **Lagging boxes:** 65% [54, 76] of *unchecked* create tasks in archived changes name
   a file that exists when the change is archived.
 - **Finished changes with open tasks:** 14.4% [11.7, 18.1] of 12,237 archived changes
@@ -77,8 +84,8 @@ File exists at the anchor commit (rate, 95% repo-bootstrap CI):
 - **Finished changes not archived:** 40.9% [35.6, 46.4] of active changes have every task checked.
 
 Sensitivity (≥1 / ≥100 stars) is in `out/rq2_honesty_full.csv`, `out/rq2_changes_full.csv`
-and `out/rq2_crosstab_full_s{1,100}.csv`. These are automatic signals.
-**Precision of "checked but missing" is not yet measured** (see Validation).
+and `out/rq2_crosstab_full_s{1,100}.csv`. These are automatic signals; see Validation for
+how far they can be trusted.
 
 Figure: `out/figures/rq2_exists_full.png`.
 
@@ -89,18 +96,35 @@ Figure: `out/figures/rq2_exists_full.png`.
    named by one item, our checked flag agrees with SpecMine's `task_done` 95.8% of the
    time. Every disagreement has the path on a wrapped continuation line, where SpecMine
    records `task_done = 0`. We use our own flag.
-1. **"Checked but missing" precision.** The plan calls for 100 random checked create/update
-   references with no file at the anchor (≤3 per repo, seed 520), in
-   `out/rq2_validation_full.csv`. Each row has links to the task list and the file at
-   the anchor, the tree, the file at HEAD and a code search. Fill the `label` column
-   with one of `confirmed`, `created_later`, `moved`, `not_a_file`, `untracked`, `other`
-   (definitions in `rq2/validate.py`). Precision = confirmed / labelled.
-   Optional: `GITHUB_TOKEN=... python -m rq2.validate --name full --github` pre-fills
-   whether the path exists at the anchor or at HEAD, or under another directory.
-2. **Action tags.** There are 60 references (15 each for create/update/delete/mention) in
-   `out/rq2_actioncheck_full.csv`. Mark `tag_ok` y/n and fill `correct_action` when n.
+1. **"Checked but missing" precision** (`out/rq2_validation_full.csv`, results in
+   `out/rq2_validation_summary_full.json`). The sample is 100 random checked create/update
+   references with no file at the anchor (≤3 per repo, seed 520, 66 repos).
+   `python -m rq2.evidence` clones each repo (history only) and records, for each case:
+   the tree at the anchor (exact path, suffix or same file name anywhere), when the path
+   was first added on any branch, whether it was deleted before the anchor, and the
+   tree at HEAD. Labels and a one-line reason per case are in `rq2/labels_full.py`.
 
-Then run `python -m rq2.validate --name full --score`, which writes `out/rq2_validation_summary_full.json`.
+   | label | n | meaning |
+   |---|---|---|
+   | confirmed | 33 | path never existed on any branch, and no file with that name is at the anchor |
+   | other | 37 | existed and was removed before the change closed (11); alternative or conditional path (7); source to port, copy or mirror (6); repo or anchor commit gone (5); tag error, e.g. "Delete or gut `x`" (3); named in text but not a target (3); only on a non-default branch (2) |
+   | created_later | 18 | file added after the anchor (15 in active changes) |
+   | not_a_file | 7 | nested repos under `repos/`, import specifiers, engine headers |
+   | moved | 3 | task note says a differently named file was created instead |
+   | untracked | 2 | generated or git-ignored files |
+
+   Precision is 33% (95% CI 25–43%), or 35% over the 95 cases that can still be inspected.
+   By location: 30 of 76 archived cases are confirmed, against 3 of 24 active ones, so the
+   active-change signal is mostly timing.
+2. **Action tags** (`out/rq2_actioncheck_full.csv`): 50 of 60 tags are correct (83%).
+   By tag: create 15/15, update 13/15, delete 13/15, mention 9/15. The usual error is a
+   `mention` that is really an update ("`x.tsx` — extract strings").
+
+**Who labelled.** The AI assistant (Kiro) labelled both sheets from the git evidence and
+the task text on Nov 13. **A team member should review them before the numbers are
+frozen.** Re-labelling 20 random cases and reporting agreement is enough for a second-rater
+check: edit `rq2/labels_full.py`, then run `python -m rq2.labels_full` and
+`python -m rq2.validate --name full --score`.
 
 ## Run
 
@@ -111,7 +135,9 @@ python -m rq2.fetch                        # full tables -> data/specmine-hf/dat
 python -m rq2.build    --name full         # parse tasks.md, join refs -> out/rq2_{refs,items}_full.parquet
 python -m rq2.analyze  --name full         # tables, report, figure for stars >= 1/10/100
 python -m rq2.validate --name full --draw  # validation sheets (never overwrites labels)
-python -m rq2.validate --name full --score # after labelling
+python -m rq2.evidence --name full         # git evidence per case (clones ~66 repos, ~30 min)
+python -m rq2.labels_full                  # write the labels
+python -m rq2.validate --name full --score # precision and tag accuracy
 ```
 
 The full build takes about 3 minutes on a laptop.
@@ -120,8 +146,9 @@ The full build takes about 3 minutes on a laptop.
 
 - [x] Pipeline on the 500-repo sample and the full dataset
 - [x] Parser agreement with SpecMine's task counts (99.7%)
-- [ ] Label 100 "checked but missing" cases, report precision
-- [ ] Label 60 action tags, report accuracy
+- [x] Label 100 "checked but missing" cases: precision 33% (AI-labelled)
+- [x] Label 60 action tags: accuracy 83% (AI-labelled)
+- [ ] Human review of the labels (second rater on 20 cases)
 - [ ] Freeze numbers (Nov 25)
 
 ## Threats

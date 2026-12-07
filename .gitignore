@@ -2,6 +2,7 @@
 __pycache__/
 data/
 out/clones/
+out/clones_rq2/
 # per-commit author names/emails: personal data, never commit
 out/commits/
 out/*.log

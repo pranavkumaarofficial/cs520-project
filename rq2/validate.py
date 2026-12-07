@@ -139,6 +139,44 @@ def github(name: str) -> None:
     print(v.gh_at_anchor.value_counts().to_string(), "\n", v.gh_at_head.value_counts().to_string())
 
 
+def _raw_exists(repo: str, ref: str, path: str) -> str:
+    url = f"https://raw.githubusercontent.com/{repo}/{ref}/{urllib.parse.quote(path)}"
+    req = urllib.request.Request(url, method="HEAD")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30):
+                return "yes"
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return "no"
+            time.sleep(2 ** attempt)
+        except urllib.error.URLError:
+            time.sleep(2 ** attempt)
+    return "unknown"
+
+
+def precheck(name: str) -> None:
+    """No token needed: does the exact path exist at the anchor commit and at HEAD?"""
+    path = OUT / f"rq2_validation_{name}.csv"
+    v = pd.read_csv(path, dtype=str, keep_default_na=False)
+    for i, r in v.iterrows():
+        v.loc[i, "exists_at_anchor_now"] = _raw_exists(r.repo_name, r.anchor_sha, r.code_path)
+        v.loc[i, "exists_at_head_now"] = _raw_exists(r.repo_name, "HEAD", r.code_path)
+        a, h = v.loc[i, "exists_at_anchor_now"], v.loc[i, "exists_at_head_now"]
+        v.loc[i, "hint"] = (
+            "file IS at anchor: SpecMine missed it -> probably 'other'" if a == "yes" else
+            "missing at anchor, present today -> check its history: 'created_later'?" if h == "yes" else
+            "missing at anchor and today -> look for it under another path ('moved') or 'confirmed'" if a == "no" else
+            "repo unavailable (deleted/private?) -> 'other', note it")
+    try:
+        v.to_csv(path, index=False)
+    except PermissionError:   # file open in Excel
+        path = path.with_name(path.stem + "_prechecked.csv")
+        v.to_csv(path, index=False)
+    print(f"-> {path}")
+    print(v.hint.value_counts().to_string())
+
+
 def score(name: str) -> None:
     out = {}
     v = pd.read_csv(OUT / f"rq2_validation_{name}.csv", dtype=str, keep_default_na=False)
@@ -151,7 +189,14 @@ def score(name: str) -> None:
                                   "precision": round(k / n, 4) if n else None, "wilson95": wilson(k, n),
                                   "labels": lab.label.value_counts().to_dict(),
                                   "by_action": lab.groupby("action").label.apply(
-                                      lambda s: round(float((s == "confirmed").mean()), 4)).to_dict()}
+                                      lambda s: round(float((s == "confirmed").mean()), 4)).to_dict(),
+                                  "by_loc": lab.groupby("loc").label.apply(
+                                      lambda s: f"{int((s == 'confirmed').sum())}/{len(s)}").to_dict()}
+    # cases whose repo or anchor commit can no longer be inspected
+    gone = lab.notes.str.contains("could not be cloned|no longer in the repository", regex=True)
+    k2, n2 = int((lab[~gone].label == "confirmed").sum()), int((~gone).sum())
+    out["checked_but_missing"]["precision_inspectable"] = {
+        "n": n2, "precision": round(k2 / n2, 4) if n2 else None, "wilson95": wilson(k2, n2)}
     a = pd.read_csv(OUT / f"rq2_actioncheck_{name}.csv", dtype=str, keep_default_na=False)
     a = a[a.tag_ok.str.strip().str.lower().isin(["y", "n"])]
     if len(a):
@@ -171,7 +216,10 @@ def main() -> None:
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--github", action="store_true")
     ap.add_argument("--score", action="store_true")
+    ap.add_argument("--precheck", action="store_true")
     a = ap.parse_args()
+    if a.precheck:
+        precheck(a.name)
     if a.draw:
         draw(a.name, a.force)
     if a.github:
