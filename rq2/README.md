@@ -126,6 +126,12 @@ Second-rater check: follow [LABELING_GUIDE.md](LABELING_GUIDE.md) on the blind 2
 `out/rq2_rerate_full.csv` (seed 2027, first-rater labels hidden). Then run
 `python -m rq2.validate --name full --agreement` for percent agreement and Cohen's kappa.
 
+**Second rater (Prajwal Arage, blind, Nov 13):** on 20 cases, the two raters agree on 19
+(95%, Cohen's kappa 0.93 over six labels). On "confirmed vs not", which is what precision
+depends on, they agree on all 20 (kappa 1.0). The one disagreement is V071 (`other` vs
+`not_a_file`: the task rewrites a path mentioned in docs). Both labels count as not
+confirmed, so precision is unchanged. Summary: `out/rq2_rerate_summary_full.json`.
+
 ## Run
 
 ```bash
@@ -148,7 +154,7 @@ The full build takes about 3 minutes on a laptop.
 - [x] Parser agreement with SpecMine's task counts (99.7%)
 - [x] Label 100 "checked but missing" cases: precision 33% (AI-labelled)
 - [x] Label 60 action tags: accuracy 83% (AI-labelled)
-- [ ] Human review of the labels (second rater on 20 cases)
+- [x] Human review of the labels: second rater on 20 cases, 95% agreement, kappa 0.93
 - [ ] Freeze numbers (Nov 25)
 
 ## Threats

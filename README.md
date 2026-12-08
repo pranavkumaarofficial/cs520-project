@@ -88,7 +88,7 @@ python -m rq2.validate --name full --score # precision of the validation labels
 
 - [x] Full corpus (>=10 stars: 37,233 task references, 442 repos), sensitivity at 1 and 100
 - [x] Validation: 100 "checked but missing" cases, precision 33%; 60 action tags, 83% (labels by Kiro)
-- [ ] A teammate re-labels ~20 cases for inter-rater agreement
+- [x] Second rater on 20 cases: 95% agreement (kappa 0.93); 100% on confirmed vs not
 
 ---
 
