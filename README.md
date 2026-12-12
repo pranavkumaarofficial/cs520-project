@@ -2,6 +2,10 @@
 
 Part of *Plans Lag Code: Does Spec-Driven Development Stick?* (CS 520 / MSR 2027 Mining Challenge).
 
+> **Report and slides material:** [report/](report/README.md) has one file per RQ plus shared
+> content, written so an AI agent can draft the paper and the slides. RQ owners: copy
+> `report/TEMPLATE_rq.md` to `report/rqN.md` (example: `report/rq2.md`).
+
 **RQ1.** How often do repositories stop updating their specs while development continues,
 how quickly, and does it differ by SDD tool or by how the tool was adopted?
 
@@ -83,6 +87,7 @@ finished changes lag behind work already done? Design, results, validation and t
 python -m rq2.fetch                        # full tables from Hugging Face (~1.1 GB)
 python -m rq2.build    --name full         # parse tasks.md, join task-to-code refs
 python -m rq2.analyze  --name full         # cross-tab, rates, sensitivity (>=1/10/100 stars)
+python -m rq2.stats    --name full         # checked vs unchecked tests (bootstrap, chi-square, Cohen's h)
 python -m rq2.validate --name full --score # precision of the validation labels
 ```
 

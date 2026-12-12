@@ -15,7 +15,9 @@ URL = "https://huggingface.co/datasets/ShyAgarwal/specmine/resolve/{rev}/data/{t
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rev", default="main", help="dataset revision (pin a commit for replication)")
+    # revision used for every RQ2 number in the report (Hugging Face commit of 2026-08-25)
+    ap.add_argument("--rev", default="ca682c69725fd476cd8a44bf39f1a4ba6969e67c",
+                    help="dataset revision; 'main' for the latest")
     a = ap.parse_args()
     FULL.mkdir(parents=True, exist_ok=True)
     for t in TABLES:

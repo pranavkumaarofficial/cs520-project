@@ -108,7 +108,7 @@ Figure: `out/figures/rq2_exists_full.png`.
    |---|---|---|
    | confirmed | 33 | path never existed on any branch, and no file with that name is at the anchor |
    | other | 37 | existed and was removed before the change closed (11); alternative or conditional path (7); source to port, copy or mirror (6); repo or anchor commit gone (5); tag error, e.g. "Delete or gut `x`" (3); named in text but not a target (3); only on a non-default branch (2) |
-   | created_later | 18 | file added after the anchor (15 in active changes) |
+   | created_later | 18 | file added after the anchor (14 in active changes) |
    | not_a_file | 7 | nested repos under `repos/`, import specifiers, engine headers |
    | moved | 3 | task note says a differently named file was created instead |
    | untracked | 2 | generated or git-ignored files |
@@ -140,6 +140,7 @@ python -m rq2.fetch                        # full tables -> data/specmine-hf/dat
 # sample: git clone https://github.com/shyamagarwal13/specmine-official data/specmine-official
 python -m rq2.build    --name full         # parse tasks.md, join refs -> out/rq2_{refs,items}_full.parquet
 python -m rq2.analyze  --name full         # tables, report, figure for stars >= 1/10/100
+python -m rq2.stats    --name full         # checked vs unchecked tests -> out/rq2_tests_full.csv
 python -m rq2.validate --name full --draw  # validation sheets (never overwrites labels)
 python -m rq2.evidence --name full         # git evidence per case (clones ~66 repos, ~30 min)
 python -m rq2.labels_full                  # write the labels
