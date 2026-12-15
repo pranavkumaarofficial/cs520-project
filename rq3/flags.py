@@ -4,7 +4,9 @@ Works on the 500-repo sample or the full SpecMine release (same layout):
     <DATA>/data/spec_files.parquet, spec_content_features.parquet [, kiro_*.parquet]
     <DATA>/specs.jsonl.gz [, kiro_specs.jsonl.gz]
 
-Usage: python scripts/rq3_v2.py DATA_DIR OUT_DIR NAME [--stars 10]
+Usage: python -m rq3.flags --name full [--stars 10]     (or --name sample --stars 0)
+Writes out/rq3_<name>_{main,by_tool,overall,sensitivity,catalogue,funnel}.* and the per-spec
+table out/rq3_<name>_flags.parquet (gitignored, regenerated).
 
 Two flag definitions are reported:
   broad  v1 definition: TBD/TBA/TODO/FIXME/XXX, NEEDS CLARIFICATION, template tokens.
@@ -16,13 +18,16 @@ import argparse, collections, gzip, json, re, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 
+from .common import BOOT, MAIN_STARS, OUT, SEED, STAR_LEVELS, data_dir
+
 ap = argparse.ArgumentParser()
-ap.add_argument("data"); ap.add_argument("out"); ap.add_argument("name")
-ap.add_argument("--stars", type=int, default=10)
+ap.add_argument("--name", default="full", help="full | sample")
+ap.add_argument("--data", help="override the data folder")
+ap.add_argument("--stars", type=int, default=MAIN_STARS)
 ap.add_argument("--min-group", type=int, default=30)
-ap.add_argument("--boot", type=int, default=2000)
+ap.add_argument("--boot", type=int, default=BOOT)
 a = ap.parse_args()
-D, R = Path(a.data), Path(a.out); R.mkdir(parents=True, exist_ok=True)
+D, R = data_dir(a.name, a.data), OUT; R.mkdir(parents=True, exist_ok=True)
 
 TOKENS = r"\[(?:FEATURE NAME|DATE|Brief Title|Entity \d|Add more|Describe|Explain|initial state|action|expected outcome|boundary condition|error scenario)[^\]]*\]"
 BROAD = re.compile(r"\b(?:TBD|TBA|TODO|FIXME|XXX)\b|(?i:NEEDS CLARIFICATION|to be determined|lorem ipsum)|" + TOKENS)
@@ -114,11 +119,11 @@ for k in meta.key:
                  any(STRICT_CL.search(x) for x in hs), "|||".join(hs[:5]), "|||".join(x for x, _ in L if is_tool(x))[:300], "|||".join(hb[:4])[:500]))
 fl = pd.DataFrame(recs, columns=["key", "raw_broad", "strip_broad", "raw_strict", "strip_strict",
                                  "fam_placeholder", "fam_todo", "fam_clarif", "human_lines", "tool_lines", "broad_lines"]).merge(meta, on="key")
-fl.to_parquet(R / f"rq3_v2_{a.name}_flags.parquet", index=False)
-pd.DataFrame(sorted(catalogue), columns=["tool_line"]).assign(n_specs=lambda d: d.tool_line.map(lambda x: len(ls[x])), n_repos=lambda d: d.tool_line.map(lambda x: len(lr[x]))).sort_values("n_specs", ascending=False).to_csv(R / f"rq3_v2_{a.name}_catalogue.csv", index=False)
+fl.to_parquet(R / f"rq3_{a.name}_flags.parquet", index=False)
+pd.DataFrame(sorted(catalogue), columns=["tool_line"]).assign(n_specs=lambda d: d.tool_line.map(lambda x: len(ls[x])), n_repos=lambda d: d.tool_line.map(lambda x: len(lr[x]))).sort_values("n_specs", ascending=False).to_csv(R / f"rq3_{a.name}_catalogue.csv", index=False)
 
 # ---- rates with repo-cluster bootstrap CIs ---------------------------------------
-rng = np.random.default_rng(520)
+rng = np.random.default_rng(SEED)
 COLS = ["raw_broad", "strip_broad", "raw_strict", "strip_strict", "fam_placeholder", "fam_todo", "fam_clarif"]
 
 
@@ -143,17 +148,17 @@ def table(df, by):
 
 main = fl[fl.sdd & (fl.repo_stars.fillna(0) >= a.stars)]
 funnel += [("SDD workflow tool (drop path buckets)", int(fl.sdd.sum())), (f"stars >= {a.stars}", len(main))]
-table(main, ["spec_tool", "spec_role"]).to_csv(R / f"rq3_v2_{a.name}_main.csv", index=False)
-table(main, ["spec_tool"]).to_csv(R / f"rq3_v2_{a.name}_by_tool.csv", index=False)
-table(main.assign(all="all"), ["all"]).to_csv(R / f"rq3_v2_{a.name}_overall.csv", index=False)
+table(main, ["spec_tool", "spec_role"]).to_csv(R / f"rq3_{a.name}_main.csv", index=False)
+table(main, ["spec_tool"]).to_csv(R / f"rq3_{a.name}_by_tool.csv", index=False)
+table(main.assign(all="all"), ["all"]).to_csv(R / f"rq3_{a.name}_overall.csv", index=False)
 sens = []
-for s in (0, 1, 10, 100):
+for s in STAR_LEVELS:
     g = fl[fl.sdd & (fl.repo_stars.fillna(0) >= s)]
     t = table(g, ["spec_tool", "spec_role"]); t["min_stars"] = s; sens.append(t)
-pd.concat(sens).to_csv(R / f"rq3_v2_{a.name}_sensitivity.csv", index=False)
-json.dump(funnel, open(R / f"rq3_v2_{a.name}_funnel.json", "w"), indent=1)
+pd.concat(sens).to_csv(R / f"rq3_{a.name}_sensitivity.csv", index=False)
+json.dump(funnel, open(R / f"rq3_{a.name}_funnel.json", "w"), indent=1)
 for l, n in funnel: print(f"{n:>9,}  {l}")
 print("catalogue size", len(catalogue))
-m = pd.read_csv(R / f"rq3_v2_{a.name}_main.csv")
+m = pd.read_csv(R / f"rq3_{a.name}_main.csv")
 pd.set_option("display.width", 250)
 print((m[["spec_tool", "spec_role", "n", "repos"] + COLS[:4]].assign(**{c: (m[c] * 100).round(1) for c in COLS[:4]})).to_string(index=False))

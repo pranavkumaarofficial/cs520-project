@@ -10,10 +10,11 @@ disagrees with an RQ file, the RQ file wins.
 - **Authors:** Prajwal Arage, Pranav Kumaar Sridhar, Nitish Rathore. CS 520 Fall 2026, Team
   Claude Belters (MSR 2027 Mining Challenge track).
 - **One-sentence summary (draft; finalise once all RQ files are in):** Mining SpecMine
-  (470,795 specs in 73,030 repositories), we find that teams often stop updating their specs
-  while code work continues. When they do keep specs, the specs are mostly honest about code
-  that exists, but their bookkeeping (checkboxes, change status, placeholders) trails the code.
-  `[TODO: Nitish, align with the RQ1 and RQ3 headline numbers]`
+  (470,795 specs in 73,030 repositories), we find that many teams stop updating their specs
+  while code work continues (27.4% of repositories within 90 days, RQ1). Specs that are kept
+  are mostly honest about code that exists (RQ2), and few carry unfinished markers once
+  tool-written text is removed (0.6% [0.4, 0.8] of 52,697 specs, against 7.3% raw, RQ3). The
+  lag is in bookkeeping such as open checkboxes and unclosed changes, not in placeholders.
 
 ## 1. Motivation [report: Introduction]
 
@@ -39,7 +40,7 @@ disagrees with an RQ file, the RQ file wins.
   - **RQ3 (unfinished specs):** After removing text the tools generate themselves, how
     common are unfilled placeholders, TODOs and open clarification markers, by tool and
     lifecycle role?
-  - `[TODO: Pranav, Nitish: paste your RQ wording exactly as in your rqN.md §1]`
+  - `[TODO: Pranav: paste your RQ1 wording exactly as in rq1.md §1]`
 - **Contributions:**
   1. The first measurement of spec dropout in SDD (RQ1).
   2. A task-level check of OpenSpec checklists against the git tree, with validated
@@ -83,8 +84,10 @@ disagrees with an RQ file, the RQ file wins.
   - main analysis on repositories with **≥10 stars**, with sensitivity runs at ≥1 and ≥100
     (RQ3 also ≥0).
 - **Funnel table [main]:** one table with a column per RQ showing the unit and N at each step.
-  RQ2 rows: `rq2.md` §2. `[TODO: Pranav, Nitish: provide your funnel rows in the same
-  form: step, N units, N repos]`
+  RQ2 rows: `rq2.md` §2. RQ3 rows (unit: spec files; repos where known): `rq3.md` §2 (470,795
+  all specs; 466,270 specs in 72,507 repos after fork, archived, template and tiny filters;
+  392,855 in 38,705 repos with an SDD tool; **52,697 in 1,340 repos with ≥10 stars**).
+  `[TODO: Pranav: provide your RQ1 funnel rows in the same form: step, N units, N repos]`
 - **Shared statistics:** specs and references cluster within repositories, so every RQ
   reports 95% intervals from a **cluster bootstrap that resamples repositories** (2,000
   draws). RQ1 uses survival methods (Kaplan–Meier and cumulative incidence, log-rank)
@@ -209,7 +212,7 @@ Use one or two sentences per paper, each ending with how this project relates to
 | living spec | OpenSpec capability spec under `openspec/specs/` |
 | task item, task reference, anchor commit | see `rq2.md` §3 |
 | spec dropout, dormant, censored | see `rq1.md` §3 `[TODO: Pranav]` |
-| tool text, strict flag | see `rq3.md` §3 `[TODO: Nitish]` |
+| tool text, strict flag | see `rq3.md` §3 |
 | main cohort | repositories with ≥10 stars after the shared filters |
 
 ## 8. Contributions statement [report: Appendix A]
@@ -231,14 +234,19 @@ Pranav Kumaar Sridhar (RQ1 and the GitHub/git mining script), Nitish Rathore (RQ
 - **Pranav Kumaar Sridhar**: `[TODO: Pranav]` e.g. RQ1 cohort construction (`rq1/cohort.py`),
   git mining of cohort repos after the snapshot (`rq1/mine_git.py`), survival analysis and
   figures (`rq1/survival.py`), detector validation (`rq1/validate.py`), RQ1 sections and slides.
-- **Nitish Rathore**: `[TODO: Nitish]` e.g. RQ3 flagging and tool-text stripping
-  (`scripts/rq3_v2.py`), two validation rounds and spot check, RQ3 figure, report lead.
+- **Nitish Rathore**
+  - Designed RQ3 and implemented it in `rq3/`: the unfinished-marker flags (broad and strict),
+    the tool-text catalogue and stripping, repo-bootstrap rates by tool and role, star
+    sensitivity, and the significance tests (raw vs stripped, tool contrasts).
+  - Built the RQ3 validation: two rounds of 100 labelled specs (the second on held-out
+    repositories) and a 28-label spot check; produced the RQ3 table and figure (`out/rq3_*`).
+  - Report lead. `[TODO: Nitish, add which report sections and slides you write or present]`
 
 **Use of AI assistants** (state this in the appendix, and briefly in Methodology):
 - RQ2: the code in `rq2/` was written with the AI coding assistant Kiro, directed by
   Prajwal. Kiro also produced the first-round validation labels (100 cases and 60 tags); a
   human second rater (Prajwal) re-labelled 20 cases blind.
-- RQ3: validation labels were assigned by Claude and spot-checked (`RQ3_REPORT_SECTION.md`).
+- RQ3: validation labels were assigned by Claude and spot-checked (`rq3/README.md`, `report/rq3.md`).
 - RQ1: `[TODO: Pranav]`.
 - Report and slides: drafted with an AI agent from the files in `report/`, then reviewed and
   edited by the team. `[TODO: team, confirm]`

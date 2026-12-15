@@ -100,19 +100,15 @@ python -m rq2.validate --name full --score # precision of the validation labels
 # RQ3: Unfinished specs
 
 How many specs carry unfinished markers (TBD, TODO, `[NEEDS CLARIFICATION]`) once text the tools write
-themselves is removed? Method, results, validation and limitations: [RQ3_REPORT_SECTION.md](RQ3_REPORT_SECTION.md).
-Slides: `results/RQ3_final_slides.md`. Status checklist: [RQ3_PLAN.md](RQ3_PLAN.md).
-
-Full step-by-step guide: [RQ3_HOWTO.md](RQ3_HOWTO.md).
+themselves is removed? Design, results, tests, validation and threats: [rq3/README.md](rq3/README.md).
+Figure: `out/figures/rq3_raw_vs_stripped.png`.
 
 ```bash
-pip install pandas pyarrow numpy matplotlib
-python scripts/rq3_download.py                                          # ~1.7 GB from Zenodo -> data/specmine-full/
-python scripts/rq3_v2.py data/specmine-full results full --stars 10     # tables + sensitivity (~2 min)
-python scripts/rq3_v2.py data/specmine-official results sample --stars 0   # sample, includes Kiro
-python scripts/rq3_figure.py                                             # results/rq3_v2_raw_vs_stripped.png
+pip install pandas pyarrow numpy scipy matplotlib
+python -m rq3.download                        # ~1.7 GB from Zenodo -> data/specmine-full/
+python -m rq3.flags    --name full --stars 10 # flags, tables, sensitivity (~3 min)
+python -m rq3.flags    --name sample --stars 0   # sample, includes Kiro
+python -m rq3.stats    --name full            # raw vs stripped, tool contrasts (bootstrap, permutation, McNemar)
+python -m rq3.validate --score                # validation precision, Fisher test
+python -m rq3.figure
 ```
-
-- [x] Full corpus, filters, sensitivity (>=0/1/10/100 stars); Kiro on the sample only
-- [x] Manual validation, 2 x 100 specs (labels by Claude), spot-check of 28 (1 corrected)
-- [ ] Optional: a teammate labels ~20 for inter-rater agreement

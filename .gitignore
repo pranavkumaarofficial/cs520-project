@@ -13,5 +13,3 @@ out/*.parquet
 out/mine_status_*.csv
 out/agreement_*.csv
 
-# RQ3 per-spec flag tables (regenerate with scripts/rq3_v2.py)
-results/rq3_v2_*_flags.parquet

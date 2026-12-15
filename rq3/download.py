@@ -3,7 +3,7 @@
 The zip stores its members uncompressed, so each member is fetched with parallel HTTP range
 requests instead of downloading the whole archive.
 
-Usage: python scripts/rq3_download.py [OUT_DIR]     (default: data/specmine-full)
+Usage: python -m rq3.download [OUT_DIR]     (default: data/specmine-full)
 Writes: OUT_DIR/data/spec_files.parquet, OUT_DIR/data/spec_content_features.parquet, OUT_DIR/specs.jsonl.gz
 """
 import concurrent.futures as cf, struct, sys, urllib.request
@@ -13,7 +13,8 @@ URL = "https://zenodo.org/api/records/22102780/files/specmine.zip/content"   # S
 WANT = {"specmine-zenodo/data/spec_content_features.parquet": "data/spec_content_features.parquet",
         "specmine-zenodo/data/spec_files.parquet": "data/spec_files.parquet",
         "specmine-zenodo/specs.jsonl.gz": "specs.jsonl.gz"}
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "data/specmine-full")
+from .common import FULL
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else FULL
 
 
 def get(a, b=None, tries=6):

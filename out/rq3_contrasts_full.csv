@@ -1,0 +1,9 @@
+a,b,measure,rate_a,rate_b,diff,boot_lo,boot_hi,p_perm,cohens_h,repos_a,repos_b
+OpenSpec / living,Spec Kit / feature,raw,0.3398,0.0488,0.291,0.2242,0.3603,9.999000099990002e-05,0.799,465,353
+OpenSpec / living,Spec Kit / feature,stripped,0.0044,0.031,-0.0266,-0.0434,-0.0129,9.999000099990002e-05,-0.221,465,353
+OpenSpec / all,Spec Kit / feature,raw,0.0847,0.0488,0.0359,0.0057,0.0632,0.07979202079792021,0.145,619,353
+OpenSpec / all,Spec Kit / feature,stripped,0.0013,0.031,-0.0297,-0.0451,-0.0166,9.999000099990002e-05,-0.281,619,353
+Spec Kit / feature,Generic specs/,raw,0.0488,0.0431,0.0058,-0.0263,0.0354,0.7293270672932707,0.028,353,241
+Spec Kit / feature,Generic specs/,stripped,0.031,0.0147,0.0163,-0.0,0.0352,0.07069293070692931,0.111,353,241
+OpenSpec / living,OpenSpec / archived,raw,0.3398,0.0027,0.3371,0.2715,0.4033,9.999000099990002e-05,1.14,465,448
+OpenSpec / living,OpenSpec / archived,stripped,0.0044,0.0004,0.004,0.0018,0.0069,9.999000099990002e-05,0.095,465,448
