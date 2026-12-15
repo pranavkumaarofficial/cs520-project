@@ -11,7 +11,11 @@ spec commit (any SDD tool). That window ends the repo's spec-driving, and is cla
 Event time = days from first spec commit to the last spec commit before the window.
 Development commit = non-bot, non-merge, touches a non-spec, non-doc file.
 
-Usage: python -m rq1.survival --name sample [--gap 90] [--min-dev 5]
+Baseline covariates for the Cox model (cox.py) use only commits up to the start, so
+they cannot be shaped by the outcome.
+
+Usage: python -m rq1.survival --name full [--gap 60 90 120] [--min-dev 5]
+           [--detector broad|strict] [--min-stars N] [--obs-end YYYY-MM-DD] [--no-figures]
 """
 from __future__ import annotations
 
@@ -27,31 +31,37 @@ import pandas as pd
 from lifelines import AalenJohansenFitter, KaplanMeierFitter
 from lifelines.statistics import multivariate_logrank_test
 
-from .common import OUT
-from .mine_git import COMMITS, slug
+from .common import OUT, with_detector
+from .mine_git import commits_path
 
 warnings.filterwarnings("ignore", message="Tied event times")  # AJ jitters ties; seeded
 NATIVE_DAYS = 14
+PRE_DAYS = 90       # look-back window for baseline covariates
 MIN_GROUP = 15
+DAY = np.timedelta64(1, "D")
 
 
 def outcome(c: pd.DataFrame, obs_end: pd.Timestamp, gap: int, min_dev: int) -> dict:
     c = c[~c.is_bot & c.authored_at.notna() & (c.authored_at <= obs_end)]
-    spec = np.sort(c.loc[c.n_spec > 0, "authored_at"].values)
-    dev = np.sort(c.loc[c.n_code > 0, "authored_at"].values)
+    spec_rows = c[c.n_spec > 0].sort_values("authored_at")
+    spec = spec_rows.authored_at.dt.tz_convert(None).values.astype("datetime64[ns]")
+    dev = np.sort(c.loc[c.n_code > 0, "authored_at"].dt.tz_convert(None).values.astype("datetime64[ns]"))
     if len(spec) == 0:
         return {"status": "no_spec_in_git"}
     G = np.timedelta64(gap, "D")
     end = np.datetime64(obs_end.tz_convert(None))
-    spec = spec.astype("datetime64[ns]")
-    dev = dev.astype("datetime64[ns]")
     t0 = spec[0]
     if t0 + G > end:
         return {"status": "too_young", "t0": t0}
 
-    days = lambda x: (x - t0) / np.timedelta64(1, "D")
+    at = c.authored_at.dt.tz_convert(None).values.astype("datetime64[ns]")
+    pre = (at > t0 - np.timedelta64(PRE_DAYS, "D")) & (at <= t0)
+    days = lambda x: (x - t0) / DAY
     base = {"status": "ok", "t0": t0, "n_spec_commits": len(spec), "n_dev_commits": len(dev),
-            "n_authors": c.author_email.nunique()}
+            "n_authors": c.author_email.nunique(),
+            "pre_dev_commits": int(((dev > t0 - np.timedelta64(PRE_DAYS, "D")) & (dev < t0)).sum()),
+            "pre_authors": int(c.loc[pre, "author_email"].nunique()),
+            "pre_all_commits": int((at < t0).sum())}
     for i, s in enumerate(spec):
         if s + G > end:
             break
@@ -59,29 +69,50 @@ def outcome(c: pd.DataFrame, obs_end: pd.Timestamp, gap: int, min_dev: int) -> d
             continue
         n_dev = int(((dev > s) & (dev <= s + G)).sum())
         later = spec[spec > s + G]
-        last_rows = c[c.n_spec > 0].sort_values("authored_at").tail(1)
+        last = spec_rows[spec == s]   # the spec commit(s) right before the gap
         return {**base, "event": 1 if n_dev >= min_dev else 2, "days": days(s),
                 "dev_in_window": n_dev, "relapse": len(later) > 0,
-                "relapse_days": (later[0] - s) / np.timedelta64(1, "D") if len(later) else np.nan,
-                "dev_after": int((dev > s).sum()),
-                "removed": bool((last_rows.n_spec_deleted == last_rows.n_spec).all()
-                                and last_rows.n_spec_deleted.sum() > 0)}
+                "relapse_days": (later[0] - s) / DAY if len(later) else np.nan,
+                "dev_after": int((dev > s).sum()), "spec_commits_before": i + 1,
+                "removed": bool(last.n_spec_deleted.sum() > 0
+                                and (last.n_spec_deleted == last.n_spec).all())}
     return {**base, "event": 0, "days": days(end - G), "dev_in_window": np.nan,
-            "relapse": False, "relapse_days": np.nan, "dev_after": np.nan, "removed": False}
+            "relapse": False, "relapse_days": np.nan, "dev_after": np.nan,
+            "spec_commits_before": len(spec[spec <= end - G]), "removed": False}
 
 
-def build_outcomes(name: str, gap: int, min_dev: int) -> pd.DataFrame:
-    cohort = pd.read_parquet(OUT / f"cohort_{name}.parquet")
-    status = pd.read_csv(OUT / f"mine_status_{name}.csv").query("status == 'ok'")
+class Commits:
+    """Loads each repo's commits once and reuses them across settings."""
+
+    def __init__(self, name: str, obs_end: str | None):
+        self.cohort = pd.read_parquet(OUT / f"cohort_{name}.parquet")
+        st = pd.read_csv(OUT / f"mine_status_{name}.csv").query("status == 'ok'")
+        st = st[st.repo_name.isin(self.cohort.repo_name)]
+        cap = pd.Timestamp(obs_end, tz="UTC") if obs_end else None
+        self.ends = {r: min(pd.Timestamp(m), cap) if cap is not None else pd.Timestamp(m)
+                     for r, m in zip(st.repo_name, st.mined_at)}
+        self.cache: dict[str, pd.DataFrame] = {}
+
+    def get(self, repo: str) -> pd.DataFrame:
+        if repo not in self.cache:
+            self.cache[repo] = pd.read_parquet(commits_path(repo), columns=[
+                "authored_at", "author_email", "is_bot", "n_code", "n_spec", "n_spec_deleted",
+                "n_spec_strict", "n_spec_deleted_strict"])
+        return self.cache[repo]
+
+
+def build_outcomes(cm: Commits, gap: int, min_dev: int, detector: str = "broad",
+                   min_stars: int = 0) -> pd.DataFrame:
     rows = []
-    for r in status.itertuples():
-        c = pd.read_parquet(COMMITS / f"{slug(r.repo_name)}.parquet")
-        o = outcome(c, pd.Timestamp(r.mined_at), gap, min_dev)
-        rows.append({"repo_name": r.repo_name, **o})
-    out = cohort.merge(pd.DataFrame(rows), on="repo_name")
+    for repo, end in cm.ends.items():
+        o = outcome(with_detector(cm.get(repo), detector), end, gap, min_dev)
+        rows.append({"repo_name": repo, "obs_end": end, **o})
+    out = cm.cohort.merge(pd.DataFrame(rows), on="repo_name")
+    out = out[out.stars.fillna(0) >= min_stars].copy()
     created = pd.to_datetime(out.repo_created_at, utc=True, errors="coerce").dt.tz_convert(None)
-    out["adoption"] = np.where((pd.to_datetime(out.t0) - created).dt.days <= NATIVE_DAYS,
-                               "native", "retrofit")
+    out["age_at_start_days"] = (pd.to_datetime(out.t0) - created).dt.total_seconds() / 86400
+    out["adoption"] = np.where(out.age_at_start_days <= NATIVE_DAYS, "native", "retrofit")
+    out["gap"], out["min_dev"], out["detector"] = gap, min_dev, detector
     return out
 
 
@@ -110,62 +141,103 @@ def cif_plot(df: pd.DataFrame, by: str, title: str, path) -> None:
     plt.close(fig)
 
 
+def cif_at(d: pd.DataFrame, ev: int, h: float) -> tuple[float, float, float]:
+    """Aalen-Johansen cumulative incidence of event `ev` at day h, with 95% CI."""
+    aj = AalenJohansenFitter(calculate_variance=True, seed=0).fit(d.days, d.event, event_of_interest=ev)
+    cif, ci = aj.cumulative_density_.iloc[:, 0], aj.confidence_interval_
+    idx = cif.index <= h
+    if not idx.any():
+        return 0.0, 0.0, 0.0
+    j = np.flatnonzero(idx)[-1]
+    lo, hi = ci.iloc[j, 0], ci.iloc[j, 1]
+    return float(cif.iloc[j]), float(lo), float(hi)
+
+
 def summarize(df: pd.DataFrame, by: str) -> pd.DataFrame:
     rows = []
     for g, d in df.groupby(by):
-        row = {by: g, "n": len(d), "dropout": int((d.event == 1).sum()),
+        row = {"group_by": by, "group": g, "n": len(d), "dropout": int((d.event == 1).sum()),
                "dormant": int((d.event == 2).sum()), "censored": int((d.event == 0).sum()),
-               "one_shot": int(((d.event > 0) & (d.days == 0)).sum()),
+               "one_shot": int(((d.event > 0) & (d.spec_commits_before == 1)).sum()),
                "relapsed": int(d.relapse.sum()), "removed": int(d.removed.sum())}
-        for h in (90, 180):
+        for h in (90, 180, 365):
             for ev in (1, 2):
-                aj = AalenJohansenFitter(seed=0).fit(d.days, d.event, event_of_interest=ev)
-                cif = aj.cumulative_density_.iloc[:, 0]
-                row[f"cif{ev}_{h}d"] = round(float(cif[cif.index <= h].iloc[-1]) if (cif.index <= h).any() else 0.0, 3)
+                est, lo, hi = cif_at(d, ev, h)
+                row[f"cif{ev}_{h}d"] = round(est, 3)
+                row[f"cif{ev}_{h}d_ci"] = f"[{lo:.3f}, {hi:.3f}]"
         km = KaplanMeierFitter().fit(d.days, d.event == 1)
-        row["median_days_to_dropout"] = km.median_survival_time_
+        row["median_days_to_dropout_cs"] = km.median_survival_time_   # cause-specific, censors dormancy
         rows.append(row)
     return pd.DataFrame(rows)
+
+
+def analyse(df: pd.DataFrame, tag: str, figures: bool) -> dict:
+    ok = df[df.status == "ok"].copy()
+    ok["tool_g"] = tool_groups(ok)
+    print(f"\n=== {tag} ===")
+    print(df.status.value_counts().to_string())
+
+    res = {"status": df.status.value_counts().to_dict()}
+    tables = [summarize(ok.assign(all="all"), "all")]
+    for by in ("tool_g", "adoption"):
+        if ok[by].nunique() > 1:
+            lr = multivariate_logrank_test(ok.days, ok[by], ok.event == 1)
+            res[f"logrank_{by}_p"] = lr.p_value
+        tables.append(summarize(ok, by))
+    summary = pd.concat(tables, ignore_index=True)
+    with pd.option_context("display.width", 250, "display.max_columns", 40):
+        print(summary.drop(columns=[c for c in summary if c.endswith("_ci")]).to_string(index=False))
+    print({k: v for k, v in res.items() if k.startswith("logrank")})
+    summary.to_csv(OUT / f"summary_{tag}.csv", index=False)
+    if figures:
+        figs = OUT / "figures"
+        figs.mkdir(parents=True, exist_ok=True)
+        g = tag.rsplit("_G", 1)[-1]
+        cif_plot(ok, "tool_g", f"RQ1: what ends spec-driving, by tool (G = {g} d)",
+                 figs / f"cif_tool_{tag}.png")
+        cif_plot(ok, "adoption", f"RQ1: native vs retrofit adoption (G = {g} d)",
+                 figs / f"cif_adoption_{tag}.png")
+    res["overall"] = summary.iloc[0].to_dict()
+    return res
+
+
+def suffix(min_dev: int, detector: str, min_stars: int, obs_end: str | None) -> str:
+    s = ""
+    if min_dev != 5:
+        s += f"_K{min_dev}"
+    if detector != "broad":
+        s += f"_{detector}"
+    if min_stars:
+        s += f"_s{min_stars}"
+    if obs_end:
+        s += f"_to{obs_end.replace('-', '')}"
+    return s
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="sample")
     ap.add_argument("--gap", type=int, nargs="+", default=[60, 90, 120])
-    ap.add_argument("--min-dev", type=int, default=5)
+    ap.add_argument("--min-dev", type=int, nargs="+", default=[5])
+    ap.add_argument("--detector", choices=["broad", "strict"], default="broad")
+    ap.add_argument("--min-stars", type=int, default=0, help="analyse only repos with this many stars")
+    ap.add_argument("--obs-end", help="cap follow-up at this date (default: each repo's mining time)")
+    ap.add_argument("--no-figures", action="store_true")
     a = ap.parse_args()
-    figs = OUT / "figures"
-    figs.mkdir(parents=True, exist_ok=True)
 
+    cm = Commits(a.name, a.obs_end)
     report = {}
-    for gap in a.gap:
-        df = build_outcomes(a.name, gap, a.min_dev)
-        df.to_parquet(OUT / f"outcomes_{a.name}_G{gap}.parquet", index=False)
-        ok = df[df.status == "ok"].copy()
-        ok["tool_g"] = tool_groups(ok)
-        tag = f"{a.name}_G{gap}"
-        print(f"\n=== G = {gap} days, K = {a.min_dev} ===")
-        print(df.status.value_counts().to_string())
-
-        lr_tool = multivariate_logrank_test(ok.days, ok.tool_g, ok.event == 1)
-        lr_adopt = multivariate_logrank_test(ok.days, ok.adoption, ok.event == 1)
-        overall = summarize(ok.assign(all="all"), "all")
-        by_tool = summarize(ok, "tool_g")
-        by_adopt = summarize(ok, "adoption")
-        for t in (overall, by_tool, by_adopt):
-            print(t.to_string(index=False))
-        print(f"log-rank (cause-specific, dropout) by tool: p = {lr_tool.p_value:.4g}; "
-              f"by adoption: p = {lr_adopt.p_value:.4g}")
-
-        pd.concat([overall, by_tool, by_adopt]).to_csv(OUT / f"summary_{tag}.csv", index=False)
-        cif_plot(ok, "tool_g", f"RQ1: what ends spec-driving, by tool (G = {gap} d)",
-                 figs / f"cif_tool_{tag}.png")
-        cif_plot(ok, "adoption", f"RQ1: native vs retrofit adoption (G = {gap} d)",
-                 figs / f"cif_adoption_{tag}.png")
-        report[gap] = {"status": df.status.value_counts().to_dict(),
-                       "logrank_tool_p": lr_tool.p_value, "logrank_adoption_p": lr_adopt.p_value,
-                       "overall": overall.to_dict("records")[0]}
-    (OUT / f"report_{a.name}.json").write_text(json.dumps(report, indent=2, default=str))
+    for k in a.min_dev:
+        sfx = suffix(k, a.detector, a.min_stars, a.obs_end)
+        for gap in a.gap:
+            df = build_outcomes(cm, gap, k, a.detector, a.min_stars)
+            tag = f"{a.name}{sfx}_G{gap}"
+            df.to_parquet(OUT / f"outcomes_{tag}.parquet", index=False)
+            report[tag] = analyse(df, tag, figures=not a.no_figures)
+    path = OUT / f"report_{a.name}{suffix(5, a.detector, a.min_stars, a.obs_end)}.json"
+    if len(a.min_dev) > 1 or a.min_dev != [5]:
+        path = path.with_name(path.stem + "_Kgrid.json")
+    path.write_text(json.dumps(report, indent=2, default=str))
 
 
 if __name__ == "__main__":
