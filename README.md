@@ -13,7 +13,7 @@ how quickly, and does it differ by SDD tool or by how the tool was adopted?
 
 **Follow-up past the snapshot.** SpecMine's commit histories stop at 2026-07-11. We re-mine
 every cohort repo from a blobless git clone, which gives spec commits *and* development
-commits from the same source up to the mining date (Nov 2026). Taking only development
+commits from the same source up to the mining date (Dec 2026). Taking only development
 activity from a second source would make every repo look like it dropped specs right
 after the snapshot.
 
@@ -50,25 +50,28 @@ repos or templates. The full run uses ≥10 stars, with sensitivity at 1 and 100
 
 **Validation.** (1) Recall of both detectors against SpecMine's own per-file commit
 histories before the cutoff. (2) Precision: commits only we flag, broken down by the path
-rule that matched, with a stratified sample for manual labelling. (3) Manual labelling of
-40 repos stratified by outcome, with an evidence pack per repo; second rater on 10
-(Cohen's kappa).
+rule that matched, with a stratified sample of 90 for labelling. (3) Labels for
+40 repos stratified by outcome.
+
+> **The labels were assigned by AI assistants, not people.** Claude is the first rater (its labels
+> give the reported rates) and Codex the second (agreement only). See the `labelled_by` columns in
+> `out/precision_full.csv` and `out/spotcheck_full_G90.csv`, and the rules in
+> [rq1/LABELING_GUIDE.md](rq1/LABELING_GUIDE.md). Treat the results as provisional until a person
+> has labelled the samples.
 
 ## Run
 
 ```bash
 python -m venv .venv && .venv/Scripts/pip install duckdb pandas pyarrow lifelines matplotlib
 # data/full/*.parquet: the full SpecMine release; data/specmine-official/data: the sample
-python -m rq1.kiro_meta                         # Kiro repo metadata via `gh` (full release only)
+
 python -m rq1.cohort   --name full --min-stars 10
-python -m rq1.cohort   --name full_s1 --min-stars 1      # sensitivity cohort
 python -m rq1.mine_git --name full              # blobless clones -> out/commits/*.parquet (resumable)
-python -m rq1.mine_git --name full_s1           # reuses repos already mined
 python -m rq1.survival --name full              # outcomes, summaries, CIF figures, G = 60/90/120
 python -m rq1.validate --name full              # recall, precision sample, spot-check sample + evidence
 python -m rq1.cox      --name full              # cause-specific Cox models
+python -m rq1.validate --name full --score      # label results; run before freeze
 python -m rq1.freeze   --name full              # whole grid -> out/RESULTS.md
-python -m rq1.validate --name full --score      # after manual labels are filled in
 ```
 
 `survival` options: `--min-dev 1 3 5 10`, `--detector strict`, `--min-stars 100`,
@@ -78,17 +81,17 @@ python -m rq1.validate --name full --score      # after manual labels are filled
 
 - [x] Pipeline on the 500-repo sample (not representative; star-curated): 330 repos analysed
 - [x] Detector agreement: 99.6% recall on SpecMine's own pre-cutoff spec commits
-- [x] Full SpecMine cohort, ≥10 stars: 1,231 repos, 1,192 analysed (Nov 13); detector recall 99.1%
-- [ ] Kiro in the full run (needs repo metadata from the GitHub API)
-- [ ] Precision check of the detector: it flags ~2.8x the commits SpecMine lists
-- [ ] Cox model: tool + adoption mode + contributors + stars
-- [ ] Manual spot check (40 repos), second rater on 10
-- [ ] Freeze numbers (Nov 25)
+- [x] Full SpecMine cohort, ≥10 stars: 1,231 repos, 1,192 analysed (Dec 15); detector recall 98.7%
+- [x] Cox models, strict detector, K and ≥100-star sensitivity
+- [x] Precision sample (90 commits) and outcome sample (40 repos): AI labels, two AI raters
+- [x] Numbers frozen Dec 15: [out/RESULTS.md](out/RESULTS.md); write-up: [report/rq1.md](report/rq1.md)
+- [ ] Human labels for both samples
+- [ ] Kiro in the full run: `rq1/kiro_meta.py` fetches repo metadata, not used in these results
+- [ ] ≥1-star cohort
 
 ## Threats
 
-Survivorship (repos that deleted specs before July are not in SpecMine, so dropout rates
-are lower bounds); repos deleted or made private since July (reported in the funnel);
+AI-assigned labels; teams that plan in files we do not track count as dropouts; survivorship (repos that deleted specs before July are not in SpecMine); repos deleted or made private since July (reported in the funnel);
 default branch only; agent-authored commits count as development; short follow-up
 (adoption is mostly 2026); tool rhythms differ (OpenSpec archives touch living specs on
 every change, Spec Kit writes per feature).

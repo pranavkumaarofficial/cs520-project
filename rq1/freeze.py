@@ -81,6 +81,8 @@ def main() -> None:
         rows.append(overall_row(f"K = {k}", tag, res, df)); results[tag] = res
     tag, res, df = run(cm, name, 90, detector="strict")
     rows.append(overall_row("strict detector", tag, res, df)); results[tag] = res
+    tag, res, df = run(Commits(name, None, drop_scaffold=True), f"{name}_noscaffold", 90)
+    rows.append(overall_row("scaffolding-only commits ignored", tag, res, df)); results[tag] = res
     tag, res, df = run(cm, name, 90, min_stars=100)
     rows.append(overall_row("≥100 stars", tag, res, df)); results[tag] = res
     cm_cap = Commits(name, FIRST_RUN_END)
@@ -151,7 +153,20 @@ def main() -> None:
                 f"- Our spec commits: broad {val['ours_broad']:,}, strict {val['ours_strict']:,}; "
                 f"SpecMine lists {val['share_of_ours_specmine_lists']:.1%} of the broad ones",
                 f"- Commits only we flag, by rule: {val['extra_by_rule']}",
-                "- Manual precision and spot-check results: `python -m rq1.validate --name full --score`"]
+                ]
+    lab_path = OUT / f"validation_labels_{name}.json"
+    if lab_path.exists():
+        v = json.loads(lab_path.read_text(encoding="utf-8"))
+        pr, sp = v["precision"], v["spot_check"]
+        doc += ["\n## Label validation (AI-assigned labels, not human)\n",
+                f"**Raters:** {v['raters']}. No person has labelled these samples. Rules: `rq1/LABELING_GUIDE.md`.\n",
+                f"- Extra commits that are real spec activity: {pr['confirmed']} of {pr['n']} sampled; "
+                f"{pr['weighted']:.1%} {pr['weighted_ci95']} weighted by how common each path rule is",
+                f"- By rule: {pr['by_rule']}",
+                f"- Dropout calls: {sp['dropout_labels']} (n = {sp['dropout_n']}); true dropout "
+                f"{sp['true_dropout']:.0%} {sp['true_dropout_ci95']}; weighted by stratum {sp['true_dropout_weighted']:.0%}",
+                f"- Dormant calls right: {sp['dormant_right']}; censored calls right: {sp['censored_right']}",
+                f"- Agreement between the two AI raters: {v['agreement']}"]
     (OUT / "RESULTS.md").write_text("\n".join(doc) + "\n", encoding="utf-8")
     (OUT / f"results_{name}.json").write_text(json.dumps(
         {"grid": grid.to_dict("records"), "validation": val, "runs": results}, indent=2, default=str))

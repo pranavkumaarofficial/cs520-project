@@ -99,6 +99,20 @@
       "tag": "full_strict_G90"
     },
     {
+      "setting": "scaffolding-only commits ignored",
+      "n": 1192,
+      "dropout": 519,
+      "dormant": 399,
+      "censored": 274,
+      "dropout_180d": "0.378 [0.348, 0.407]",
+      "dormant_180d": "0.273 [0.246, 0.301]",
+      "dropout_365d": "0.429",
+      "relapse_share": 0.34,
+      "logrank_tool_p": 4.2e-05,
+      "logrank_adoption_p": 0.524,
+      "tag": "full_noscaffold_G90"
+    },
+    {
       "setting": "\u2265100 stars",
       "n": 315,
       "dropout": 146,
@@ -376,6 +390,39 @@
         "cif2_365d": 0.288,
         "cif2_365d_ci": "[0.256, 0.320]",
         "median_days_to_dropout_cs": 93.31673611111111
+      }
+    },
+    "full_noscaffold_G90": {
+      "status": {
+        "ok": 1192,
+        "no_spec_in_git": 9,
+        "too_young": 3
+      },
+      "logrank_tool_g_p": 4.198210303903483e-05,
+      "logrank_adoption_p": 0.5235463043379514,
+      "overall": {
+        "group_by": "all",
+        "group": "all",
+        "n": 1192,
+        "dropout": 519,
+        "dormant": 399,
+        "censored": 274,
+        "one_shot": 153,
+        "relapsed": 312,
+        "removed": 59,
+        "cif1_90d": 0.28,
+        "cif1_90d_ci": "[0.253, 0.307]",
+        "cif2_90d": 0.238,
+        "cif2_90d_ci": "[0.213, 0.265]",
+        "cif1_180d": 0.378,
+        "cif1_180d_ci": "[0.348, 0.407]",
+        "cif2_180d": 0.273,
+        "cif2_180d_ci": "[0.246, 0.301]",
+        "cif1_365d": 0.429,
+        "cif1_365d_ci": "[0.387, 0.471]",
+        "cif2_365d": 0.299,
+        "cif2_365d_ci": "[0.268, 0.330]",
+        "median_days_to_dropout_cs": 116.06627314814814
       }
     },
     "full_s100_G90": {

@@ -31,7 +31,7 @@ import pandas as pd
 from lifelines import AalenJohansenFitter, KaplanMeierFitter
 from lifelines.statistics import multivariate_logrank_test
 
-from .common import OUT, with_detector
+from .common import OUT, SCAFFOLD_RE, with_detector
 from .mine_git import commits_path
 
 warnings.filterwarnings("ignore", message="Tied event times")  # AJ jitters ties; seeded
@@ -84,7 +84,8 @@ def outcome(c: pd.DataFrame, obs_end: pd.Timestamp, gap: int, min_dev: int) -> d
 class Commits:
     """Loads each repo's commits once and reuses them across settings."""
 
-    def __init__(self, name: str, obs_end: str | None):
+    def __init__(self, name: str, obs_end: str | None, drop_scaffold: bool = False):
+        self.drop_scaffold = drop_scaffold
         self.cohort = pd.read_parquet(OUT / f"cohort_{name}.parquet")
         st = pd.read_csv(OUT / f"mine_status_{name}.csv").query("status == 'ok'")
         st = st[st.repo_name.isin(self.cohort.repo_name)]
@@ -95,9 +96,16 @@ class Commits:
 
     def get(self, repo: str) -> pd.DataFrame:
         if repo not in self.cache:
-            self.cache[repo] = pd.read_parquet(commits_path(repo), columns=[
+            c = pd.read_parquet(commits_path(repo), columns=[
                 "authored_at", "author_email", "is_bot", "n_code", "n_spec", "n_spec_deleted",
-                "n_spec_strict", "n_spec_deleted_strict"])
+                "n_spec_strict", "n_spec_deleted_strict", "spec_paths"])
+            if self.drop_scaffold:
+                # Files keep at most MAX_PATHS paths per commit, so a commit with more spec
+                # paths than that cannot be judged and stays a spec commit.
+                only = [0 < n == len(p) and all(SCAFFOLD_RE.search(x) for x in p)
+                        for n, p in zip(c.n_spec, c.spec_paths)]
+                c["n_spec"] = c.n_spec.where(~np.array(only, dtype=bool), 0)
+            self.cache[repo] = c.drop(columns="spec_paths")
         return self.cache[repo]
 
 

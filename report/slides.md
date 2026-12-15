@@ -2,8 +2,7 @@
 DRAFT v1 slide deck, 7 minutes strict (stopped at 8). 10 presented slides + backup.
 One idea per slide; speaker notes under each. Figures are repo paths.
 Timing: intro 1:40 (Prajwal), RQ1 1:40 (Pranav), RQ2 1:40 (Prajwal), RQ3 1:20 + conclusion 0:40 (Nitish).
-RQ1 numbers come from out/summary_full_G90.csv and out/report_full.json; report/rq1.md was not yet
-in the repo, so Pranav should check slides 4–5.
+RQ1 numbers come from report/rq1.md (frozen Dec 15, 2026).
 -->
 
 ---
@@ -37,10 +36,10 @@ sync and abandonment as open questions. Our three RQs map to challenge direction
 
 ## 3. Design
 
-- **SpecMine v1.0** (July 2026): 470,795 specs, 73,030 repos; + git clones to Nov 2026
+- **SpecMine v1.0** (July 2026): 470,795 specs, 73,030 repos; + git clones to Dec 2026
 - Filters: no forks/templates/archived, SDD tools only, **≥10 stars** (sensitivity ≥1, ≥100)
 - N: **RQ1** 1,192 repos · **RQ2** 37,233 task–file refs, 442 repos · **RQ3** 52,697 specs, 1,340 repos
-- 95% CIs by repository bootstrap; manual validation in every RQ
+- 95% CIs everywhere; labelled samples in every RQ, **many labelled by AI assistants** (human rater in RQ2 only)
 
 *Notes (Prajwal, 0:40):* RQ1 re-mines every repo's git history so spec and code activity come from
 one source past the July snapshot. RQ2 re-parses every OpenSpec task list and checks each named
@@ -49,35 +48,33 @@ before counting TBDs and TODOs.
 
 ---
 
-## 4. RQ1: A quarter of repos drop their specs within 90 days
+## 4. RQ1: Over a quarter of repos stop updating specs within 90 days
 
 - Spec dropout = 90 days without a spec commit while ≥5 code commits land
-- **27.4%** drop out by 90 days, **37.2%** by 180; median **120 days**
-- Another 24.0% go fully dormant (competing risk)
+- **27.9%** drop out by 90 days, **37.7%** [34.7, 40.7] by 180
+- **42%** of dropouts later come back to specs
 - Figure: `out/figures/cif_tool_full_G90.png`
 
 *Notes (Pranav, 0:50):* We start the clock at each repo's first spec commit and stop at the first
 90-day window with no spec activity. If code keeps flowing, that's dropout; if everything stops,
 the project went dormant. We model both as competing risks. Left panel: dropout climbs steadily
-for every tool.
+for every tool. Many of these repos come back later, so this is often a pause.
 
 ---
 
-## 5. RQ1: Small tools drop fastest; adoption mode doesn't matter
+## 5. RQ1: Small tools drop fastest, and some teams just plan elsewhere
 
 | group | repos | dropout by 90 d |
 |---|---|---|
-| OpenSpec | 589 | 25.2% |
-| Spec Kit | 338 | 30.1% |
-| other named tools | 87 | **42.7%** |
-| native / retrofit | 423 / 769 | 28.8% / 26.7% |
+| OpenSpec | 587 | 25.2% |
+| Spec Kit | 341 | 30.9% |
+| other named tools | 85 | **42.4%** |
+| native / retrofit | 413 / 779 | 30.0% / 26.8% |
 
-- Tool: log-rank p = 3.4×10⁻⁶ · adoption: p = 0.58 · holds at 60- and 120-day gaps
-- Detector finds 99.1% of SpecMine's spec commits
+- Tool: p = 3.6×10⁻⁵ · adoption: p = 0.46
+- 20 dropouts checked **by AI raters, not people**: 10 real, **6 planned elsewhere**, 4 other (raters agreed on only 11)
 
-*Notes (Pranav, 0:50):* The tool difference is real but comes mostly from smaller tools; the big
-three overlap. Starting SDD at repo creation vs later makes no difference. These are lower bounds:
-repos that deleted their specs before July aren't in the dataset.
+*Notes (Pranav, 0:50):* Smaller tools lose specs at about twice OpenSpec's rate. Starting SDD at repo creation or later makes no difference. We had two AI assistants label 20 dropouts; no person did. Six had moved planning to folders we don't track, and the two raters often disagreed. So our number means teams stop updating tracked spec files, not that they stop planning.
 
 ---
 
@@ -132,10 +129,10 @@ ordering holds at every star level.
 
 ## 10. Conclusions
 
-- **Kept specs are honest** (RQ2, RQ3); **specs are dropped fast** (RQ1); **bookkeeping trails code** (RQ2)
+- **Kept specs are honest** (RQ2, RQ3); **updates to tracked specs often stop early** (RQ1); **bookkeeping trails code** (RQ2)
 - Tools: prompt to tick boxes when files appear; warn before archiving with open tasks; no TBD boilerplate
-- Threats: survivorship (lower bounds), short follow-up, existence ≠ correctness, AI-assisted labels
-- Lesson: automatic spec–code signals need manual validation (4.5% → 1.5%)
+- Threats: AI-assigned labels, planning we don't track, short follow-up, existence ≠ correctness
+- Lesson: automatic signals need validation (RQ2 4.5% → 1.5%; RQ1 half of sampled dropouts)
 
 *Notes (Nitish, 0:40):* "Plans lag code" holds as abandonment and stale bookkeeping, not as specs
 lying. The biggest lesson for us was how much validation moved the raw numbers. Thanks, happy to
@@ -160,6 +157,7 @@ Second rater 20 cases: 95%, κ = 0.93; tagger 50/60 (create 15/15).
 
 ## Backup C. Sensitivity (not presented)
 
-- RQ1 dropout by 90 d: G = 60 → 31.8%, G = 90 → 27.4%, G = 120 → 24.9%
+- RQ1 dropout by 180 d: G = 60 → 39.9%, G = 90 → 37.7%, G = 120 → 35.8%; K = 1 → 55.3%, K = 10 → 29.6%; ≥100★ 41.4%
+- RQ1 AI raters: commits 95.6%, κ = 0.79; dropouts 11/20, κ = 0.25
 - RQ2 checked create exists: ≥1★ 92.1%, ≥10★ 92.8%, ≥100★ 93.2%
 - RQ3 OpenSpec living / Spec Kit feature after stripping: ≥0★ 0.9/2.9, ≥1★ 1.1/2.7, ≥10★ 0.4/3.1, ≥100★ 0.2/3.9

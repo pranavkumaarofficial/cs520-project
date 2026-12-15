@@ -9,8 +9,12 @@
    (out/precision_<name>.csv, column `is_spec_activity`: y / n).
 3. Spot check: a stratified sample of repos by outcome, with an evidence pack per repo
    (out/spotcheck_<name>_G<gap>.md) for manual labelling in the CSV.
-4. Scoring (--score): once labels are filled in, precision of the detector, label
-   distribution per stratum, and Cohen's kappa against a second rater (column label_r2).
+4. Scoring (--score): precision of the extra commits weighted by how common each path rule
+   is, label distribution per stratum, and Cohen's kappa against the second rater (_r2
+   columns). Writes out/validation_labels_<name>.json.
+
+Labelling rules: rq1/LABELING_GUIDE.md. The labelled_by columns say who labelled each row;
+the current labels come from two AI assistants, not from people.
 
 Usage: python -m rq1.validate --name full [--gap 90]
        python -m rq1.validate --name full --score
@@ -18,6 +22,7 @@ Usage: python -m rq1.validate --name full [--gap 90]
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import duckdb
@@ -28,7 +33,17 @@ from .common import FULL, OUT, SAMPLE, SPECMINE_CUTOFF
 from .mine_git import commits_path
 
 SPOT_LABELS = ("true_dropout", "feature_complete", "moved_or_switched", "bot_or_noise",
-               "still_spec_driving", "other")
+               "true_dormant", "still_spec_driving", "other")
+PREC_LABEL_COLS = ("is_spec_activity", "is_spec_activity_r2", "notes", "labelled_by", "labelled_by_r2")
+SPOT_LABEL_COLS = ("label", "label_r2", "notes", "labelled_by", "labelled_by_r2")
+
+
+def keep_labels(new: pd.DataFrame, path: Path, key: str, cols: tuple[str, ...]) -> pd.DataFrame:
+    """Add the label columns, filled from an existing sheet for rows still in the sample."""
+    old = pd.read_csv(path, dtype=str).set_index(key) if path.exists() else pd.DataFrame()
+    for col in cols:
+        new[col] = new[key].map(old[col]).fillna("") if col in old else ""
+    return new
 
 
 def default_data(name: str) -> Path:
@@ -99,10 +114,10 @@ def agreement(name: str, data_dir: Path, sample_n: int = 100, seed: int = 520):
     s = (x.groupby("rule", group_keys=False)
           .apply(lambda d: d.sample(min(per, len(d)), random_state=seed)))
     s = s.assign(url="https://github.com/" + s.repo_name + "/commit/" + s.sha,
-                 spec_paths=s.spec_paths.apply(lambda p: " | ".join(p)),
-                 is_spec_activity="", notes="")
-    s[["rule", "repo_name", "url", "authored_at", "spec_paths", "is_spec_activity", "notes"]] \
-        .to_csv(OUT / f"precision_{name}.csv", index=False)
+                 spec_paths=s.spec_paths.apply(lambda p: " | ".join(p)))
+    s = s[["rule", "repo_name", "url", "authored_at", "spec_paths"]]
+    path = OUT / f"precision_{name}.csv"
+    keep_labels(s, path, "url", PREC_LABEL_COLS).to_csv(path, index=False)
     print(f"precision sample: {len(s)} commits -> {OUT / f'precision_{name}.csv'}")
     return df, res
 
@@ -121,12 +136,7 @@ def spot_sample(name: str, gap: int, per: int = 10, seed: int = 520) -> pd.DataF
     cols = ["stratum", "repo_name", "url", "tool", "t0", "last_spec_before_gap", "dev_in_window",
             "relapse", "removed"]
     path = OUT / f"spotcheck_{name}_G{gap}.csv"
-    s = s[cols].assign(label="", label_r2="", notes="")
-    if path.exists():   # keep labels already entered for repos still in the sample
-        old = pd.read_csv(path).set_index("repo_name")
-        for col in ("label", "label_r2", "notes"):
-            if col in old:
-                s[col] = s.repo_name.map(old[col].fillna("")).fillna("")
+    s = keep_labels(s[cols].copy(), path, "repo_name", SPOT_LABEL_COLS)
     s.to_csv(path, index=False)
     evidence(s, gap, OUT / f"spotcheck_{name}_G{gap}.md")
     print(f"spot-check sample: {len(s)} repos -> {path} (evidence: .md)")
@@ -141,7 +151,9 @@ def evidence(s: pd.DataFrame, gap: int, path: Path) -> None:
            "- **feature_complete**: the specced work was finished; later commits are fixes or chores.\n"
            "- **moved_or_switched**: specs moved somewhere our detector misses, or another planning method took over.\n"
            "- **bot_or_noise**: the development commits are generated, vendored or automated.\n"
-           "- **still_spec_driving**: spec work went on through the gap (detector miss).\n"]
+           "- **true_dormant**: no spec work and little or no development.\n"
+           "- **still_spec_driving**: spec work went on with no 90-day break.\n\n"
+           "Full rules: rq1/LABELING_GUIDE.md. This file shows a sample; open the commits too.\n"]
     for r in s.itertuples():
         c = pd.read_parquet(commits_path(r.repo_name))
         c = c[~c.is_bot].sort_values("authored_at")
@@ -177,31 +189,71 @@ def kappa(a: pd.Series, b: pd.Series) -> float:
     return float((po - pe) / (1 - pe)) if pe < 1 else 1.0
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
+    p, d = k / n, 1 + z * z / n
+    c, h = p + z * z / (2 * n), z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return [round(float((c - h) / d), 3), round(float((c + h) / d), 3)]
+
+
+def score_precision(name: str, seed: int = 520) -> dict:
+    """The sample takes about as many commits from rare rules as from common ones, so the raw
+    share is not the detector's precision. Weight each rule by its number of extra commits."""
+    d = pd.read_csv(OUT / f"precision_{name}.csv", dtype=str)
+    d = d[d.is_spec_activity.isin(["y", "n"])]
+    if not len(d):
+        return {}
+    g = d.assign(y=d.is_spec_activity == "y").groupby("rule").y.agg(["sum", "size"])
+    val = json.loads((OUT / f"validation_{name}.json").read_text())
+    w = pd.Series(val["extra_by_rule"]).reindex(g.index)
+    w = (w / w.sum()).values
+    # Interval: Beta(k + 0.5, n - k + 0.5) per rule, so a rule with 14 of 14 is not "certain".
+    rng = np.random.default_rng(seed)
+    draws = rng.beta(g["sum"].values + 0.5, (g["size"] - g["sum"]).values + 0.5, (20000, len(g))) @ w
+    return {"n": len(d), "confirmed": int(g["sum"].sum()),
+            "weighted": round(float((g["sum"] / g["size"]).values @ w), 3),
+            "weighted_ci95": [round(float(x), 3) for x in np.percentile(draws, [2.5, 97.5])],
+            "by_rule": {r: f"{int(x['sum'])}/{int(x['size'])}" for r, x in g.iterrows()}}
+
+
+def rater_agreement(a: pd.Series, b: pd.Series, labels) -> dict:
+    m = a.isin(labels) & b.isin(labels)
+    if not m.any():
+        return {}
+    return {"n": int(m.sum()), "raw": round(float((a[m] == b[m]).mean()), 3),
+            "kappa": round(kappa(a[m], b[m]), 3)}
+
+
 def score(name: str, gap: int) -> None:
-    p = OUT / f"precision_{name}.csv"
-    if p.exists():
-        d = pd.read_csv(p).dropna(subset=["is_spec_activity"])
-        d = d[d.is_spec_activity.str.lower().isin(["y", "n"])]
-        if len(d):
-            y = d.is_spec_activity.str.lower() == "y"
-            print(f"precision sample: {len(d)} labelled; {y.mean():.3f} are real spec activity")
-            print(d.assign(y=y).groupby("rule").y.agg(["size", "mean"]).round(3).to_string())
-    s = pd.read_csv(OUT / f"spotcheck_{name}_G{gap}.csv")
-    lab = s.dropna(subset=["label"])
-    lab = lab[lab.label.isin(SPOT_LABELS)]
+    s = pd.read_csv(OUT / f"spotcheck_{name}_G{gap}.csv", dtype=str)
+    lab = s[s.label.isin(SPOT_LABELS)]
     if not len(lab):
         print("spot check: no labels yet")
         return
-    print(f"\nspot check: {len(lab)} of {len(s)} labelled")
-    print(pd.crosstab(lab.stratum, lab.label, margins=True).to_string())
+    p = pd.read_csv(OUT / f"precision_{name}.csv", dtype=str)
+    raters = sorted(set(pd.concat([lab.labelled_by, lab.labelled_by_r2]).dropna()))
     drop = lab[lab.stratum.str.startswith("dropout")]
-    if len(drop):
-        print(f"dropout calls confirmed as true_dropout: {(drop.label == 'true_dropout').mean():.3f} (n={len(drop)})")
-    both = lab.dropna(subset=["label_r2"])
-    both = both[both.label_r2.isin(SPOT_LABELS)]
-    if len(both):
-        print(f"Cohen's kappa (n={len(both)}): {kappa(both.label, both.label_r2):.3f}; "
-              f"raw agreement {(both.label == both.label_r2).mean():.3f}")
+    k = int((drop.label == "true_dropout").sum())
+    o = pd.read_parquet(OUT / f"outcomes_{name}_G{gap}.parquet").query("status == 'ok' and event == 1")
+    share = {"dropout": float(o.relapse.eq(False).mean()), "dropout_relapsed": float(o.relapse.eq(True).mean())}
+    by = drop.assign(y=drop.label == "true_dropout").groupby("stratum").y.mean()
+    right = lambda st, l: f"{(lab[lab.stratum == st].label == l).sum()}/{(lab.stratum == st).sum()}"
+    res = {
+        "raters": "; ".join(raters),
+        "precision": score_precision(name),
+        "spot_check": {
+            "dropout_n": len(drop), "dropout_labels": drop.label.value_counts().to_dict(),
+            "true_dropout": k / len(drop), "true_dropout_ci95": wilson(k, len(drop)),
+            "true_dropout_weighted": round(sum(by[st] * w for st, w in share.items()), 3),
+            "dormant_right": right("dormant", "true_dormant"),
+            "censored_right": right("censored", "still_spec_driving")},
+        "agreement": {
+            "precision": rater_agreement(p.is_spec_activity, p.is_spec_activity_r2, ["y", "n"]),
+            "spot_check": rater_agreement(s.label, s.label_r2, SPOT_LABELS),
+            "spot_check_dropouts_only": rater_agreement(drop.label, drop.label_r2, SPOT_LABELS)},
+    }
+    print(pd.crosstab(lab.stratum, lab.label, margins=True).to_string())
+    print(json.dumps(res, indent=2))
+    (OUT / f"validation_labels_{name}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
 
 def main() -> None:
@@ -214,7 +266,6 @@ def main() -> None:
     if a.score:
         score(a.name, a.gap)
         return
-    import json
     df, res = agreement(a.name, Path(a.data) if a.data else default_data(a.name))
     df.to_csv(OUT / f"agreement_{a.name}.csv", index=False)
     (OUT / f"validation_{a.name}.json").write_text(json.dumps(res, indent=2, default=str))

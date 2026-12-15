@@ -34,6 +34,15 @@ RULE_RES = [(name, re.compile(rx, re.IGNORECASE)) for name, rx in RULES]
 STRICT_RULES = {"speckit_dir", "openspec", "kiro", "small_tool", "speckit_feature"}
 DETECTORS = ("broad", "strict")
 
+# Tool scaffolding that sits in matched folders: scripts, templates, config, agent commands.
+# Commits that touch nothing else are ignored in one sensitivity run (survival.Commits).
+SCAFFOLD_RE = re.compile(
+    r"(^|/)\.specify/(scripts|templates|extensions|integrations|workflows|presets|memory/rulesets)(/|\.|$)"
+    r"|(^|/)\.specify/[^/]+\.(json|ya?ml|sha256|lock)$|(^|/)\.specify/\.[^/]+$"
+    r"|(^|/)(commands|prompts|skills|agents|rules)/([^/]+/)*openspec/",
+    re.IGNORECASE,
+)
+
 # SpecMine's spec_tool values that are real SDD workflows. The rest are path buckets
 # (adhoc_other, docs_embedded, root_bare) or agent command files that happen to be
 # called spec.md (editor and agent command folders, templates): not SDD.

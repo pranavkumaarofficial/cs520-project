@@ -31,6 +31,7 @@ CIF = Aalen–Johansen cumulative incidence with 95% CI, days since first spec c
 | K = 3 | 1192 | 611 | 305 | 276 | 0.447 [0.417, 0.477] | 0.204 [0.180, 0.230] | 0.505 | 0.341 | 0.000208 | 0.149 |
 | K = 10 | 1192 | 399 | 517 | 276 | 0.296 [0.268, 0.325] | 0.355 [0.326, 0.384] | 0.347 | 0.341 | 1.82e-05 | 0.344 |
 | strict detector | 1080 | 504 | 356 | 220 | 0.412 [0.380, 0.443] | 0.263 [0.235, 0.292] | 0.470 | 0.322 | 4.5e-06 | 0.75 |
+| scaffolding-only commits ignored | 1192 | 519 | 399 | 274 | 0.378 [0.348, 0.407] | 0.273 [0.246, 0.301] | 0.429 | 0.34 | 4.2e-05 | 0.524 |
 | ≥100 stars | 315 | 146 | 68 | 101 | 0.414 [0.354, 0.473] | 0.186 [0.142, 0.234] | 0.449 | 0.407 | 0.111 | 0.462 |
 | follow-up to 2026-11-13 | 1192 | 490 | 390 | 312 | 0.373 [0.343, 0.404] | 0.276 [0.248, 0.304] | 0.412 | 0.314 | 1.35e-05 | 0.466 |
 
@@ -97,4 +98,13 @@ Reference tool: openspec. Covariates fixed at the first spec commit. `ph_violati
 - Recall: broad 0.987, strict 0.857
 - Our spec commits: broad 61,339, strict 50,868; SpecMine lists 31.7% of the broad ones
 - Commits only we flag, by rule: {'openspec': 18823, 'generic_md': 7931, 'small_tool': 6577, 'speckit_feature': 6516, 'speckit_dir': 1515, 'kiro': 536, 'extra_dir': 6}
-- Manual precision and spot-check results: `python -m rq1.validate --name full --score`
+
+## Label validation (AI-assigned labels, not human)
+
+**Raters:** AI (Claude); AI (Codex). No person has labelled these samples. Rules: `rq1/LABELING_GUIDE.md`.
+
+- Extra commits that are real spec activity: 81 of 90 sampled; 94.1% [0.819, 0.966] weighted by how common each path rule is
+- By rule: {'extra_dir': '5/6', 'generic_md': '13/14', 'kiro': '13/14', 'openspec': '13/14', 'small_tool': '14/14', 'speckit_dir': '9/14', 'speckit_feature': '14/14'}
+- Dropout calls: {'true_dropout': 10, 'moved_or_switched': 6, 'feature_complete': 3, 'other': 1} (n = 20); true dropout 50% [0.299, 0.701]; weighted by stratum 50%
+- Dormant calls right: 10/10; censored calls right: 10/10
+- Agreement between the two AI raters: {'precision': {'n': 90, 'raw': 0.956, 'kappa': 0.794}, 'spot_check': {'n': 40, 'raw': 0.725, 'kappa': 0.647}, 'spot_check_dropouts_only': {'n': 20, 'raw': 0.55, 'kappa': 0.25}}

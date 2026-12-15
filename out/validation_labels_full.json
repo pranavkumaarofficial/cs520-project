@@ -1,0 +1,55 @@
+{
+  "raters": "AI (Claude); AI (Codex)",
+  "precision": {
+    "n": 90,
+    "confirmed": 81,
+    "weighted": 0.941,
+    "weighted_ci95": [
+      0.819,
+      0.966
+    ],
+    "by_rule": {
+      "extra_dir": "5/6",
+      "generic_md": "13/14",
+      "kiro": "13/14",
+      "openspec": "13/14",
+      "small_tool": "14/14",
+      "speckit_dir": "9/14",
+      "speckit_feature": "14/14"
+    }
+  },
+  "spot_check": {
+    "dropout_n": 20,
+    "dropout_labels": {
+      "true_dropout": 10,
+      "moved_or_switched": 6,
+      "feature_complete": 3,
+      "other": 1
+    },
+    "true_dropout": 0.5,
+    "true_dropout_ci95": [
+      0.299,
+      0.701
+    ],
+    "true_dropout_weighted": 0.5,
+    "dormant_right": "10/10",
+    "censored_right": "10/10"
+  },
+  "agreement": {
+    "precision": {
+      "n": 90,
+      "raw": 0.956,
+      "kappa": 0.794
+    },
+    "spot_check": {
+      "n": 40,
+      "raw": 0.725,
+      "kappa": 0.647
+    },
+    "spot_check_dropouts_only": {
+      "n": 20,
+      "raw": 0.55,
+      "kappa": 0.25
+    }
+  }
+}
