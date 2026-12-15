@@ -1,0 +1,6 @@
+kind,n,n_repos,share
+verification / testing,4263,84,0.4457
+other (implementation work),3714,69,0.3883
+deploy / release / monitoring,666,45,0.0696
+docs,537,54,0.0561
+explicitly deferred / optional,384,50,0.0402

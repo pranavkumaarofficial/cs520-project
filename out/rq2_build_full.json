@@ -1,0 +1,27 @@
+{
+  "refs_total": 435401,
+  "refs_dropped_duplicate_copy": 14965,
+  "refs_without_tasks_content": 0,
+  "refs_parsed": 420436,
+  "refs_by_path_kind": {
+    "path": 282566,
+    "bare_filename": 129301,
+    "placeholder_or_glob": 7258,
+    "build_output": 846,
+    "not_repo_path": 465
+  },
+  "path_refs_not_in_checkbox_item": 18537,
+  "path_refs_in_checkbox_item": 264029,
+  "ref_item_rows": 309935,
+  "tasks_md_total": 93061,
+  "tasks_md_duplicate_copies": 3365,
+  "tasks_md_parsed": 89110,
+  "items": 2126992,
+  "parser_check": {
+    "artifacts_compared": 88331,
+    "same_n_tasks": 0.9974,
+    "same_n_done": 0.9981,
+    "checked_agrees_with_specmine_task_done (refs named by one item)": 0.9584,
+    "refs_named_by_one_item": 235479
+  }
+}

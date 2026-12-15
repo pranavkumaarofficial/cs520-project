@@ -1,0 +1,73 @@
+{
+  "checked_but_missing": {
+    "labelled": 100,
+    "of": 100,
+    "confirmed": 33,
+    "precision": 0.33,
+    "wilson95": [
+      0.2456,
+      0.4269
+    ],
+    "labels": {
+      "other": 37,
+      "confirmed": 33,
+      "created_later": 18,
+      "not_a_file": 7,
+      "moved": 3,
+      "untracked": 2
+    },
+    "by_action": {
+      "create": 0.4545,
+      "update": 0.2321
+    },
+    "by_loc": {
+      "active": "3/24",
+      "archived": "30/76"
+    },
+    "precision_inspectable": {
+      "n": 95,
+      "precision": 0.3474,
+      "wilson95": [
+        0.2592,
+        0.4474
+      ]
+    }
+  },
+  "action_tag": {
+    "labelled": 60,
+    "accuracy": 0.8333,
+    "precision_by_tag": {
+      "create": 1.0,
+      "delete": 0.8667,
+      "mention": 0.6,
+      "update": 0.8667
+    },
+    "confusions": [
+      {
+        "action": "delete",
+        "correct_action": "mention",
+        "n": 1
+      },
+      {
+        "action": "delete",
+        "correct_action": "update",
+        "n": 1
+      },
+      {
+        "action": "mention",
+        "correct_action": "create",
+        "n": 1
+      },
+      {
+        "action": "mention",
+        "correct_action": "update",
+        "n": 5
+      },
+      {
+        "action": "update",
+        "correct_action": "mention",
+        "n": 2
+      }
+    ]
+  }
+}

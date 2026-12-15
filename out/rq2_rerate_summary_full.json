@@ -1,0 +1,14 @@
+{
+  "n": 20,
+  "agreement_6_labels": 0.95,
+  "kappa_6_labels": 0.9259,
+  "agreement_confirmed_vs_not": 1.0,
+  "kappa_confirmed_vs_not": 1.0,
+  "disagreements": [
+    {
+      "case_id": "V071",
+      "label_rater2": "not_a_file",
+      "label_rater1": "other"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+stars,loc,metric,n,n_repos,k,rate,wilson_lo,wilson_hi,boot_lo,boot_hi,macro
+1,all,"checked create, file missing",3977,100,223,0.0561,0.0493,0.0637,0.0341,0.09,0.0982
+1,all,"checked update, file missing",10736,118,340,0.0317,0.0285,0.0352,0.0187,0.045,0.0402
+1,all,"checked delete, file still present",308,42,65,0.211,0.1692,0.26,0.1483,0.2817,0.2149
+1,all,"checked create/update/delete, unsupported",15021,119,628,0.0418,0.0387,0.0451,0.0272,0.0575,0.053
+1,all,"unchecked create, file present (box lags code)",298,38,136,0.4564,0.4007,0.5131,0.2967,0.6714,0.5368
+1,all,"unchecked delete, file gone (box lags code)",13,7,11,0.8462,0.5776,0.9567,0.5,1.0,0.8571
+1,archived,"checked create, file missing",3648,91,161,0.0441,0.0379,0.0513,0.0246,0.0753,0.0669
+1,archived,"checked update, file missing",9662,107,281,0.0291,0.0259,0.0326,0.0162,0.0408,0.0376
+1,archived,"checked delete, file still present",275,38,60,0.2182,0.1734,0.2707,0.1514,0.2892,0.2394
+1,archived,"checked create/update/delete, unsupported",13585,108,502,0.037,0.0339,0.0403,0.0226,0.0499,0.0486
+1,archived,"unchecked create, file present (box lags code)",148,26,90,0.6081,0.5277,0.6831,0.4365,0.7551,0.539
+1,archived,"unchecked delete, file gone (box lags code)",10,6,8,0.8,0.4902,0.9433,0.4,1.0,0.8333
+1,active,"checked create, file missing",329,38,62,0.1884,0.1499,0.2342,0.1189,0.2492,0.2213
+1,active,"checked update, file missing",1074,52,59,0.0549,0.0428,0.0702,0.0155,0.1175,0.063
+1,active,"checked delete, file still present",33,11,5,0.1515,0.0665,0.3092,0.0,0.4118,0.1308
+1,active,"checked create/update/delete, unsupported",1436,53,126,0.0877,0.0742,0.1035,0.0421,0.1472,0.0872
+1,active,"unchecked create, file present (box lags code)",150,19,46,0.3067,0.2385,0.3845,0.1298,0.6538,0.477
+1,active,"unchecked delete, file gone (box lags code)",3,1,3,1.0,0.4385,1.0,,,1.0
+10,all,"checked create, file missing",3977,100,223,0.0561,0.0493,0.0637,0.0338,0.0919,0.0982
+10,all,"checked update, file missing",10736,118,340,0.0317,0.0285,0.0352,0.0184,0.0457,0.0402
+10,all,"checked delete, file still present",308,42,65,0.211,0.1692,0.26,0.1456,0.2783,0.2149
+10,all,"checked create/update/delete, unsupported",15021,119,628,0.0418,0.0387,0.0451,0.0265,0.058,0.053
+10,all,"unchecked create, file present (box lags code)",298,38,136,0.4564,0.4007,0.5131,0.2979,0.6701,0.5368
+10,all,"unchecked delete, file gone (box lags code)",13,7,11,0.8462,0.5776,0.9567,0.5,1.0,0.8571
+10,archived,"checked create, file missing",3648,91,161,0.0441,0.0379,0.0513,0.0241,0.0754,0.0669
+10,archived,"checked update, file missing",9662,107,281,0.0291,0.0259,0.0326,0.0163,0.0405,0.0376
+10,archived,"checked delete, file still present",275,38,60,0.2182,0.1734,0.2707,0.1498,0.2887,0.2394
+10,archived,"checked create/update/delete, unsupported",13585,108,502,0.037,0.0339,0.0403,0.0235,0.0498,0.0486
+10,archived,"unchecked create, file present (box lags code)",148,26,90,0.6081,0.5277,0.6831,0.4324,0.7627,0.539
+10,archived,"unchecked delete, file gone (box lags code)",10,6,8,0.8,0.4902,0.9433,0.4532,1.0,0.8333
+10,active,"checked create, file missing",329,38,62,0.1884,0.1499,0.2342,0.1219,0.2522,0.2213
+10,active,"checked update, file missing",1074,52,59,0.0549,0.0428,0.0702,0.0155,0.1235,0.063
+10,active,"checked delete, file still present",33,11,5,0.1515,0.0665,0.3092,0.0,0.4,0.1308
+10,active,"checked create/update/delete, unsupported",1436,53,126,0.0877,0.0742,0.1035,0.0433,0.1468,0.0872
+10,active,"unchecked create, file present (box lags code)",150,19,46,0.3067,0.2385,0.3845,0.1311,0.6456,0.477
+10,active,"unchecked delete, file gone (box lags code)",3,1,3,1.0,0.4385,1.0,,,1.0
+100,all,"checked create, file missing",1757,43,116,0.066,0.0553,0.0786,0.0467,0.1089,0.1254
+100,all,"checked update, file missing",4982,54,245,0.0492,0.0435,0.0555,0.0301,0.0671,0.059
+100,all,"checked delete, file still present",192,16,39,0.2031,0.1523,0.2656,0.1176,0.26,0.1649
+100,all,"checked create/update/delete, unsupported",6931,55,400,0.0577,0.0525,0.0635,0.0452,0.0798,0.0703
+100,all,"unchecked create, file present (box lags code)",121,18,42,0.3471,0.2682,0.4355,0.1791,0.7778,0.6056
+100,all,"unchecked delete, file gone (box lags code)",4,3,2,0.5,0.15,0.85,0.0,1.0,0.6667
+100,archived,"checked create, file missing",1575,37,70,0.0444,0.0353,0.0558,0.0319,0.0617,0.0645
+100,archived,"checked update, file missing",4521,46,192,0.0425,0.037,0.0487,0.0232,0.0514,0.0466
+100,archived,"checked delete, file still present",164,14,35,0.2134,0.1576,0.2823,0.1207,0.2787,0.1963
+100,archived,"checked create/update/delete, unsupported",6260,47,297,0.0474,0.0424,0.053,0.0313,0.0556,0.0567
+100,archived,"unchecked create, file present (box lags code)",33,11,19,0.5758,0.4081,0.7276,0.3333,0.8462,0.5379
+100,archived,"unchecked delete, file gone (box lags code)",4,3,2,0.5,0.15,0.85,0.0,1.0,0.6667
+100,active,"checked create, file missing",182,18,46,0.2527,0.1952,0.3205,0.1771,0.3299,0.3034
+100,active,"checked update, file missing",461,24,53,0.115,0.089,0.1473,0.0327,0.1996,0.112
+100,active,"checked delete, file still present",28,8,4,0.1429,0.057,0.3149,0.0,0.5,0.1382
+100,active,"checked create/update/delete, unsupported",671,25,103,0.1535,0.1282,0.1827,0.0799,0.217,0.1284
+100,active,"unchecked create, file present (box lags code)",88,11,23,0.2614,0.1809,0.3618,0.084,0.7501,0.5746
+100,active,"unchecked delete, file gone (box lags code)",0,0,0,,,,,,

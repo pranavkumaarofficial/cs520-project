@@ -1,0 +1,545 @@
+{
+  "main_star_level": 10,
+  "task_references": 20056,
+  "repos": 125,
+  "share_of_refs_in_top10_repos": 0.5581,
+  "action_mix": {
+    "update": 11270,
+    "create": 4275,
+    "mention": 4002,
+    "delete": 321,
+    "move": 188
+  },
+  "loc_mix": {
+    "archived": 17587,
+    "active": 2469
+  },
+  "exists_by_action_checked": {
+    "all|create|checked": {
+      "n": 3977,
+      "rate": 0.9439,
+      "boot": [
+        0.9077,
+        0.9656
+      ],
+      "macro": 0.9018
+    },
+    "all|create|unchecked": {
+      "n": 298,
+      "rate": 0.4564,
+      "boot": [
+        0.2951,
+        0.6558
+      ],
+      "macro": 0.5368
+    },
+    "all|update|checked": {
+      "n": 10736,
+      "rate": 0.9683,
+      "boot": [
+        0.9547,
+        0.9821
+      ],
+      "macro": 0.9598
+    },
+    "all|update|unchecked": {
+      "n": 534,
+      "rate": 0.8577,
+      "boot": [
+        0.7878,
+        0.9442
+      ],
+      "macro": 0.9222
+    },
+    "all|delete|checked": {
+      "n": 308,
+      "rate": 0.211,
+      "boot": [
+        0.1497,
+        0.2776
+      ],
+      "macro": 0.2149
+    },
+    "all|delete|unchecked": {
+      "n": 13,
+      "rate": 0.1538,
+      "boot": [
+        0.0,
+        0.5
+      ],
+      "macro": 0.1429
+    },
+    "all|any|checked": {
+      "n": 18798,
+      "rate": 0.9421,
+      "boot": [
+        0.9194,
+        0.9609
+      ],
+      "macro": 0.9245
+    },
+    "all|any|unchecked": {
+      "n": 1258,
+      "rate": 0.7599,
+      "boot": [
+        0.6719,
+        0.8556
+      ],
+      "macro": 0.8251
+    },
+    "archived|create|checked": {
+      "n": 3648,
+      "rate": 0.9559,
+      "boot": [
+        0.9264,
+        0.9757
+      ],
+      "macro": 0.9331
+    },
+    "archived|create|unchecked": {
+      "n": 148,
+      "rate": 0.6081,
+      "boot": [
+        0.4348,
+        0.757
+      ],
+      "macro": 0.539
+    },
+    "archived|update|checked": {
+      "n": 9662,
+      "rate": 0.9709,
+      "boot": [
+        0.9597,
+        0.9835
+      ],
+      "macro": 0.9624
+    },
+    "archived|update|unchecked": {
+      "n": 321,
+      "rate": 0.8785,
+      "boot": [
+        0.7578,
+        0.9486
+      ],
+      "macro": 0.8925
+    },
+    "archived|delete|checked": {
+      "n": 275,
+      "rate": 0.2182,
+      "boot": [
+        0.1461,
+        0.2917
+      ],
+      "macro": 0.2394
+    },
+    "archived|delete|unchecked": {
+      "n": 10,
+      "rate": 0.2,
+      "boot": [
+        0.0,
+        0.6
+      ],
+      "macro": 0.1667
+    },
+    "archived|any|checked": {
+      "n": 16906,
+      "rate": 0.9494,
+      "boot": [
+        0.9335,
+        0.9654
+      ],
+      "macro": 0.9297
+    },
+    "archived|any|unchecked": {
+      "n": 681,
+      "rate": 0.815,
+      "boot": [
+        0.7015,
+        0.8882
+      ],
+      "macro": 0.801
+    },
+    "active|create|checked": {
+      "n": 329,
+      "rate": 0.8116,
+      "boot": [
+        0.7533,
+        0.8758
+      ],
+      "macro": 0.7787
+    },
+    "active|create|unchecked": {
+      "n": 150,
+      "rate": 0.3067,
+      "boot": [
+        0.1236,
+        0.6522
+      ],
+      "macro": 0.477
+    },
+    "active|update|checked": {
+      "n": 1074,
+      "rate": 0.9451,
+      "boot": [
+        0.8813,
+        0.9858
+      ],
+      "macro": 0.937
+    },
+    "active|update|unchecked": {
+      "n": 213,
+      "rate": 0.8263,
+      "boot": [
+        0.7257,
+        0.9747
+      ],
+      "macro": 0.9348
+    },
+    "active|delete|checked": {
+      "n": 33,
+      "rate": 0.1515,
+      "boot": [
+        0.0,
+        0.4118
+      ],
+      "macro": 0.1308
+    },
+    "active|delete|unchecked": {
+      "n": 3,
+      "rate": 0.0,
+      "boot": [
+        NaN,
+        NaN
+      ],
+      "macro": 0.0
+    },
+    "active|any|checked": {
+      "n": 1892,
+      "rate": 0.8774,
+      "boot": [
+        0.7975,
+        0.95
+      ],
+      "macro": 0.8865
+    },
+    "active|any|unchecked": {
+      "n": 577,
+      "rate": 0.695,
+      "boot": [
+        0.5687,
+        0.8531
+      ],
+      "macro": 0.8168
+    }
+  },
+  "honesty": [
+    {
+      "loc": "all",
+      "metric": "checked create, file missing",
+      "n": 3977,
+      "n_repos": 100,
+      "k": 223,
+      "rate": 0.0561,
+      "wilson_lo": 0.0493,
+      "wilson_hi": 0.0637,
+      "boot_lo": 0.0338,
+      "boot_hi": 0.0919,
+      "macro": 0.0982
+    },
+    {
+      "loc": "all",
+      "metric": "checked update, file missing",
+      "n": 10736,
+      "n_repos": 118,
+      "k": 340,
+      "rate": 0.0317,
+      "wilson_lo": 0.0285,
+      "wilson_hi": 0.0352,
+      "boot_lo": 0.0184,
+      "boot_hi": 0.0457,
+      "macro": 0.0402
+    },
+    {
+      "loc": "all",
+      "metric": "checked delete, file still present",
+      "n": 308,
+      "n_repos": 42,
+      "k": 65,
+      "rate": 0.211,
+      "wilson_lo": 0.1692,
+      "wilson_hi": 0.26,
+      "boot_lo": 0.1456,
+      "boot_hi": 0.2783,
+      "macro": 0.2149
+    },
+    {
+      "loc": "all",
+      "metric": "checked create/update/delete, unsupported",
+      "n": 15021,
+      "n_repos": 119,
+      "k": 628,
+      "rate": 0.0418,
+      "wilson_lo": 0.0387,
+      "wilson_hi": 0.0451,
+      "boot_lo": 0.0265,
+      "boot_hi": 0.058,
+      "macro": 0.053
+    },
+    {
+      "loc": "all",
+      "metric": "unchecked create, file present (box lags code)",
+      "n": 298,
+      "n_repos": 38,
+      "k": 136,
+      "rate": 0.4564,
+      "wilson_lo": 0.4007,
+      "wilson_hi": 0.5131,
+      "boot_lo": 0.2979,
+      "boot_hi": 0.6701,
+      "macro": 0.5368
+    },
+    {
+      "loc": "all",
+      "metric": "unchecked delete, file gone (box lags code)",
+      "n": 13,
+      "n_repos": 7,
+      "k": 11,
+      "rate": 0.8462,
+      "wilson_lo": 0.5776,
+      "wilson_hi": 0.9567,
+      "boot_lo": 0.5,
+      "boot_hi": 1.0,
+      "macro": 0.8571
+    },
+    {
+      "loc": "archived",
+      "metric": "checked create, file missing",
+      "n": 3648,
+      "n_repos": 91,
+      "k": 161,
+      "rate": 0.0441,
+      "wilson_lo": 0.0379,
+      "wilson_hi": 0.0513,
+      "boot_lo": 0.0241,
+      "boot_hi": 0.0754,
+      "macro": 0.0669
+    },
+    {
+      "loc": "archived",
+      "metric": "checked update, file missing",
+      "n": 9662,
+      "n_repos": 107,
+      "k": 281,
+      "rate": 0.0291,
+      "wilson_lo": 0.0259,
+      "wilson_hi": 0.0326,
+      "boot_lo": 0.0163,
+      "boot_hi": 0.0405,
+      "macro": 0.0376
+    },
+    {
+      "loc": "archived",
+      "metric": "checked delete, file still present",
+      "n": 275,
+      "n_repos": 38,
+      "k": 60,
+      "rate": 0.2182,
+      "wilson_lo": 0.1734,
+      "wilson_hi": 0.2707,
+      "boot_lo": 0.1498,
+      "boot_hi": 0.2887,
+      "macro": 0.2394
+    },
+    {
+      "loc": "archived",
+      "metric": "checked create/update/delete, unsupported",
+      "n": 13585,
+      "n_repos": 108,
+      "k": 502,
+      "rate": 0.037,
+      "wilson_lo": 0.0339,
+      "wilson_hi": 0.0403,
+      "boot_lo": 0.0235,
+      "boot_hi": 0.0498,
+      "macro": 0.0486
+    },
+    {
+      "loc": "archived",
+      "metric": "unchecked create, file present (box lags code)",
+      "n": 148,
+      "n_repos": 26,
+      "k": 90,
+      "rate": 0.6081,
+      "wilson_lo": 0.5277,
+      "wilson_hi": 0.6831,
+      "boot_lo": 0.4324,
+      "boot_hi": 0.7627,
+      "macro": 0.539
+    },
+    {
+      "loc": "archived",
+      "metric": "unchecked delete, file gone (box lags code)",
+      "n": 10,
+      "n_repos": 6,
+      "k": 8,
+      "rate": 0.8,
+      "wilson_lo": 0.4902,
+      "wilson_hi": 0.9433,
+      "boot_lo": 0.4532,
+      "boot_hi": 1.0,
+      "macro": 0.8333
+    },
+    {
+      "loc": "active",
+      "metric": "checked create, file missing",
+      "n": 329,
+      "n_repos": 38,
+      "k": 62,
+      "rate": 0.1884,
+      "wilson_lo": 0.1499,
+      "wilson_hi": 0.2342,
+      "boot_lo": 0.1219,
+      "boot_hi": 0.2522,
+      "macro": 0.2213
+    },
+    {
+      "loc": "active",
+      "metric": "checked update, file missing",
+      "n": 1074,
+      "n_repos": 52,
+      "k": 59,
+      "rate": 0.0549,
+      "wilson_lo": 0.0428,
+      "wilson_hi": 0.0702,
+      "boot_lo": 0.0155,
+      "boot_hi": 0.1235,
+      "macro": 0.063
+    },
+    {
+      "loc": "active",
+      "metric": "checked delete, file still present",
+      "n": 33,
+      "n_repos": 11,
+      "k": 5,
+      "rate": 0.1515,
+      "wilson_lo": 0.0665,
+      "wilson_hi": 0.3092,
+      "boot_lo": 0.0,
+      "boot_hi": 0.4,
+      "macro": 0.1308
+    },
+    {
+      "loc": "active",
+      "metric": "checked create/update/delete, unsupported",
+      "n": 1436,
+      "n_repos": 53,
+      "k": 126,
+      "rate": 0.0877,
+      "wilson_lo": 0.0742,
+      "wilson_hi": 0.1035,
+      "boot_lo": 0.0433,
+      "boot_hi": 0.1468,
+      "macro": 0.0872
+    },
+    {
+      "loc": "active",
+      "metric": "unchecked create, file present (box lags code)",
+      "n": 150,
+      "n_repos": 19,
+      "k": 46,
+      "rate": 0.3067,
+      "wilson_lo": 0.2385,
+      "wilson_hi": 0.3845,
+      "boot_lo": 0.1311,
+      "boot_hi": 0.6456,
+      "macro": 0.477
+    },
+    {
+      "loc": "active",
+      "metric": "unchecked delete, file gone (box lags code)",
+      "n": 3,
+      "n_repos": 1,
+      "k": 3,
+      "rate": 1.0,
+      "wilson_lo": 0.4385,
+      "wilson_hi": 1.0,
+      "boot_lo": NaN,
+      "boot_hi": NaN,
+      "macro": 1.0
+    }
+  ],
+  "changes": [
+    {
+      "metric": "archived changes with >= 1 open task",
+      "n": 7112,
+      "n_repos": 124,
+      "k": 1111.0,
+      "rate": 0.1562,
+      "wilson_lo": 0.148,
+      "wilson_hi": 0.1648,
+      "boot_lo": 0.1182,
+      "boot_hi": 0.2121,
+      "macro": 0.1897
+    },
+    {
+      "metric": "active changes with every task checked (finished, not archived)",
+      "n": 961,
+      "n_repos": 86,
+      "k": 375.0,
+      "rate": 0.3902,
+      "wilson_lo": 0.3599,
+      "wilson_hi": 0.4214,
+      "boot_lo": 0.3079,
+      "boot_hi": 0.4808,
+      "macro": 0.3811
+    },
+    {
+      "metric": "tasks in archived changes left open",
+      "n": 134686,
+      "n_repos": 124,
+      "k": 9564.0,
+      "rate": 0.071,
+      "wilson_lo": 0.0697,
+      "wilson_hi": 0.0724,
+      "boot_lo": 0.0494,
+      "boot_hi": 0.0988,
+      "macro": 0.0889
+    },
+    {
+      "metric": "median open share, archived changes with open tasks",
+      "n": 1111,
+      "n_repos": 88,
+      "k": NaN,
+      "rate": 0.184,
+      "wilson_lo": NaN,
+      "wilson_hi": NaN,
+      "boot_lo": NaN,
+      "boot_hi": NaN,
+      "macro": NaN
+    },
+    {
+      "metric": "repos with >= 1 archived change holding open tasks",
+      "n": 124,
+      "n_repos": 124,
+      "k": 88.0,
+      "rate": 0.7097,
+      "wilson_lo": NaN,
+      "wilson_hi": NaN,
+      "boot_lo": NaN,
+      "boot_hi": NaN,
+      "macro": NaN
+    },
+    {
+      "metric": "open create tasks in archived changes whose file exists",
+      "n": 148,
+      "n_repos": 26,
+      "k": 90.0,
+      "rate": 0.6081,
+      "wilson_lo": 0.5277,
+      "wilson_hi": 0.6831,
+      "boot_lo": 0.4444,
+      "boot_hi": 0.7595,
+      "macro": 0.539
+    }
+  ]
+}

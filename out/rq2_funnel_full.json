@@ -1,0 +1,128 @@
+{
+  "stars>=1": [
+    [
+      "refs in parsed, de-duplicated tasks.md",
+      420436,
+      7007
+    ],
+    [
+      "repo filters (no fork/template/archived/app generator)",
+      418424,
+      6976
+    ],
+    [
+      "stars >= 1",
+      181244,
+      2249
+    ],
+    [
+      "path-like reference (has a directory, no glob/placeholder/build output)",
+      119264,
+      2036
+    ],
+    [
+      "named inside a checkbox item",
+      112446,
+      2001
+    ],
+    [
+      "tree resolved at anchor commit",
+      110251,
+      1970
+    ],
+    [
+      "task references (ref x naming item), struck-through items removed",
+      131522,
+      1970
+    ],
+    [
+      "(struck-through task references removed)",
+      6,
+      1
+    ]
+  ],
+  "stars>=10": [
+    [
+      "refs in parsed, de-duplicated tasks.md",
+      420436,
+      7007
+    ],
+    [
+      "repo filters (no fork/template/archived/app generator)",
+      418424,
+      6976
+    ],
+    [
+      "stars >= 10",
+      52059,
+      511
+    ],
+    [
+      "path-like reference (has a directory, no glob/placeholder/build output)",
+      33145,
+      453
+    ],
+    [
+      "named inside a checkbox item",
+      31568,
+      447
+    ],
+    [
+      "tree resolved at anchor commit",
+      31160,
+      442
+    ],
+    [
+      "task references (ref x naming item), struck-through items removed",
+      37233,
+      442
+    ],
+    [
+      "(struck-through task references removed)",
+      6,
+      1
+    ]
+  ],
+  "stars>=100": [
+    [
+      "refs in parsed, de-duplicated tasks.md",
+      420436,
+      7007
+    ],
+    [
+      "repo filters (no fork/template/archived/app generator)",
+      418424,
+      6976
+    ],
+    [
+      "stars >= 100",
+      18845,
+      149
+    ],
+    [
+      "path-like reference (has a directory, no glob/placeholder/build output)",
+      10890,
+      133
+    ],
+    [
+      "named inside a checkbox item",
+      10332,
+      132
+    ],
+    [
+      "tree resolved at anchor commit",
+      10111,
+      132
+    ],
+    [
+      "task references (ref x naming item), struck-through items removed",
+      11680,
+      132
+    ],
+    [
+      "(struck-through task references removed)",
+      0,
+      0
+    ]
+  ]
+}

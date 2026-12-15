@@ -2,6 +2,10 @@
 
 Part of *Plans Lag Code: Does Spec-Driven Development Stick?* (CS 520 / MSR 2027 Mining Challenge).
 
+> **Report and slides material:** [report/](report/README.md) has one file per RQ plus shared
+> content, written so an AI agent can draft the paper and the slides. RQ owners: copy
+> `report/TEMPLATE_rq.md` to `report/rqN.md` (example: `report/rq2.md`).
+
 **RQ1.** How often do repositories stop updating their specs while development continues,
 how quickly, and does it differ by SDD tool or by how the tool was adopted?
 
@@ -88,3 +92,41 @@ are lower bounds); repos deleted or made private since July (reported in the fun
 default branch only; agent-authored commits count as development; short follow-up
 (adoption is mostly 2026); tool rhythms differ (OpenSpec archives touch living specs on
 every change, Spec Kit writes per feature).
+
+---
+
+# RQ2: Checkbox honesty
+
+Do checked-off OpenSpec tasks point to code that exists, and how often do unchecked tasks or
+finished changes lag behind work already done? Design, results, validation and threats:
+[rq2/README.md](rq2/README.md). Figure: `out/figures/rq2_exists_full.png`.
+
+```bash
+python -m rq2.fetch                        # full tables from Hugging Face (~1.1 GB)
+python -m rq2.build    --name full         # parse tasks.md, join task-to-code refs
+python -m rq2.analyze  --name full         # cross-tab, rates, sensitivity (>=1/10/100 stars)
+python -m rq2.stats    --name full         # checked vs unchecked tests (bootstrap, chi-square, Cohen's h)
+python -m rq2.validate --name full --score # precision of the validation labels
+```
+
+- [x] Full corpus (>=10 stars: 37,233 task references, 442 repos), sensitivity at 1 and 100
+- [x] Validation: 100 "checked but missing" cases, precision 33%; 60 action tags, 83% (labels by Kiro)
+- [x] Second rater on 20 cases: 95% agreement (kappa 0.93); 100% on confirmed vs not
+
+---
+
+# RQ3: Unfinished specs
+
+How many specs carry unfinished markers (TBD, TODO, `[NEEDS CLARIFICATION]`) once text the tools write
+themselves is removed? Design, results, tests, validation and threats: [rq3/README.md](rq3/README.md).
+Figure: `out/figures/rq3_raw_vs_stripped.png`.
+
+```bash
+pip install pandas pyarrow numpy scipy matplotlib
+python -m rq3.download                        # ~1.7 GB from Zenodo -> data/specmine-full/
+python -m rq3.flags    --name full --stars 10 # flags, tables, sensitivity (~3 min)
+python -m rq3.flags    --name sample --stars 0   # sample, includes Kiro
+python -m rq3.stats    --name full            # raw vs stripped, tool contrasts (bootstrap, permutation, McNemar)
+python -m rq3.validate --score                # validation precision, Fisher test
+python -m rq3.figure
+```
