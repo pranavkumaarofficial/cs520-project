@@ -48,13 +48,19 @@ def commits_path(repo: str):
     return COMMITS / f"{slug(repo)}.parquet"
 
 
-def is_current(repo: str) -> bool:
-    """Mined in the current format (older files lack the per-detector columns)."""
-    p = commits_path(repo)
-    if not p.exists():
-        return False
-    meta = pq.read_schema(p).metadata or {}
-    return meta.get(b"rq1_format") == str(FORMAT_VERSION).encode()
+def file_mined_at(repo: str) -> str | None:
+    """When a repo's commit file was mined, or None if it must be mined again.
+
+    The date lives in the file, not only in the status CSVs: several runs share one
+    commit file, and a status row from an older run would end its follow-up too early."""
+    try:
+        meta = pq.read_schema(commits_path(repo)).metadata or {}
+    except (OSError, pa.ArrowInvalid):     # missing or half-written
+        return None
+    if meta.get(b"rq1_format") != str(FORMAT_VERSION).encode():
+        return None
+    at = meta.get(b"rq1_mined_at")
+    return at.decode() if at else None
 
 
 def run(cmd: list[str], timeout: int) -> subprocess.CompletedProcess:
@@ -137,8 +143,11 @@ def mine(repo: str, spec_dirs: tuple[str, ...], keep: bool) -> dict:
         df = parse_log(repo, r.stdout, spec_dirs)
         table = pa.Table.from_pandas(df, preserve_index=False)
         table = table.replace_schema_metadata({**(table.schema.metadata or {}),
-                                               b"rq1_format": str(FORMAT_VERSION).encode()})
-        pq.write_table(table, commits_path(repo))
+                                               b"rq1_format": str(FORMAT_VERSION).encode(),
+                                               b"rq1_mined_at": status["mined_at"].encode()})
+        tmp = commits_path(repo).with_suffix(".tmp")   # an interrupted run leaves no bad file
+        pq.write_table(table, tmp)
+        tmp.replace(commits_path(repo))
         return {**status, "status": "ok", "detail": msg, "n_commits": len(df),
                 "n_spec_commits": int((df.n_spec > 0).sum()), "secs": round(time.time() - t0, 1)}
     except subprocess.TimeoutExpired:
@@ -169,7 +178,8 @@ def main() -> None:
     known = pd.concat(others).query("status == 'ok'").drop_duplicates("repo_name", keep="last") \
         if others else pd.DataFrame(columns=["repo_name"])
     reuse = known[known.repo_name.isin(cohort.repo_name)]
-    reuse = reuse[[is_current(r) for r in reuse.repo_name]]
+    reuse = reuse.assign(mined_at=[file_mined_at(r) for r in reuse.repo_name])
+    reuse = reuse[reuse.mined_at.notna()]
     done = set(reuse.repo_name)
     if not a.retry_errors:   # failed repos stay failed unless asked
         done |= set(prev.loc[prev.status.isin(["clone_error", "too_large"]), "repo_name"])
