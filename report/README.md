@@ -26,9 +26,8 @@ Every `rqN.md` has the same headings (see `TEMPLATE_rq.md`), so section *k* of o
 always holds the same kind of content as section *k* of another. Each section is tagged
 with where it goes: **[report: Methodology]**, **[slides]**, and so on.
 
-If `rq1.md` or `rq3.md` is missing, older material exists: `README.md` (RQ1 section, top of
-the file) and `RQ3_REPORT_SECTION.md` and `results/RQ3_final_slides.md` (RQ3). Use these
-only as a fallback, and flag it in your draft.
+If `rq1.md` is missing, older material exists: `README.md` (RQ1 section, top of the file).
+Use it only as a fallback, and flag it in your draft.
 
 ## Hard constraints (from the course instructions)
 
