@@ -12,4 +12,5 @@ out/*.log
 out/*.parquet
 out/mine_status_*.csv
 out/agreement_*.csv
-
+# RQ1 labelling evidence (commit messages): regenerate with rq1.validate
+out/spotcheck_*.md

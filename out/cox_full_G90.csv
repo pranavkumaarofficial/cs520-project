@@ -1,0 +1,15 @@
+model,covariate,HR,HR_lo95,HR_hi95,p,concordance,ph_violation
+spec_dropout,retrofit,1.036,0.833,1.289,0.749,0.555,False
+spec_dropout,log_stars,0.999,0.941,1.06,0.966,0.555,False
+spec_dropout,log_pre_authors,0.891,0.751,1.057,0.186,0.555,False
+spec_dropout,log_pre_dev,0.986,0.931,1.043,0.617,0.555,False
+spec_dropout,tool_generic_specs_dir,1.119,0.865,1.447,0.391,0.555,False
+spec_dropout,tool_other_named,2.076,1.532,2.813,2.42e-06,0.555,False
+spec_dropout,tool_speckit,1.25,1.018,1.535,0.0329,0.555,False
+project_dormant,retrofit,1.927,1.541,2.41,8.69e-09,0.722,False
+project_dormant,log_stars,0.811,0.742,0.885,3.09e-06,0.722,False
+project_dormant,log_pre_authors,0.627,0.448,0.878,0.0066,0.722,False
+project_dormant,log_pre_dev,0.705,0.655,0.759,1.65e-20,0.722,False
+project_dormant,tool_generic_specs_dir,0.747,0.544,1.027,0.0723,0.722,False
+project_dormant,tool_other_named,1.066,0.699,1.628,0.766,0.722,False
+project_dormant,tool_speckit,0.795,0.63,1.004,0.0536,0.722,False

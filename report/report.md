@@ -1,7 +1,5 @@
 <!--
-DRAFT v1, Nov 2026. Generated from report/shared.md, report/rq2.md, report/rq3.md and, because
-report/rq1.md was not yet in the repo, from the RQ1 fallback sources (README.md RQ1 section,
-out/summary_full_G{60,90,120}.csv, out/report_full.json, out/funnel_full.json). All open items
+DRAFT v2, Dec 15, 2026. Generated from report/shared.md, rq1.md, rq2.md and rq3.md. All open items
 are tagged [TODO: owner] and listed at the end. Format for the PDF: 11 pt main text, 1-inch
 margins, US letter; target length ~10 pages without references and appendix.
 -->
@@ -18,12 +16,10 @@ Spec-driven development (SDD) tools such as GitHub Spec Kit, OpenSpec and AWS Ki
 developer or an agent write a natural-language specification that an AI coding agent then
 implements, and they treat that spec as the source of truth. Whether teams keep their specs in
 step with the code has not been measured. Using SpecMine v1.0 (470,795 specs in 73,030 GitHub
-repositories), extended with git clones up to November 2026, we study three ways plans can lag
-code. **RQ1:** among 1,192 repositories with at least 10 stars, 27.4% stop updating their specs
-within 90 days of starting while at least five development commits continue to land (37.2% by
-180 days), and dropout differs by tool (log-rank p < 10⁻⁵). **RQ2:** in OpenSpec task lists
+repositories), extended with git clones up to December 2026, we study three ways plans can lag
+code. **RQ1:** among 1,192 repositories with at least 10 stars, 27.9% stop updating the spec files we track within 90 days of starting while development continues (37.7% by 180 days), and dropout differs by tool (log-rank p < 10⁻⁴). Some of these teams keep planning in other files. **RQ2:** in OpenSpec task lists
 (37,233 task–file references in 442 repositories), 92.8% of checked "create" tasks name a file
-that exists, against 47.1% of unchecked ones; after manual validation, only about 1.5% of
+that exists, against 47.1% of unchecked ones; after validation, only about 1.5% of
 checked tasks name a file that never appeared. The lag runs the other way: 65% of unchecked
 create tasks in archived changes already have their file, and 14.4% of archived changes keep
 open tasks. **RQ3:** after removing text the tools write themselves, 0.6% of 52,697 specs carry
@@ -55,11 +51,12 @@ We study three ways in which plans can lag code:
 
 **Answers in brief.**
 
-- **RQ1.** Spec dropout is common and fast. Of 1,192 repositories with ≥10 stars, 27.4% drop
-  their specs within 90 days of their first spec commit while code work continues, and 37.2%
-  within 180 days; a further 24.0% go dormant altogether within 90 days. The median time to
-  dropout is about four months (120 days). Tools differ (log-rank p = 3.4 × 10⁻⁶), driven by
-  the smaller named tools; native and retrofit adopters do not (p = 0.58).
+- **RQ1.** Spec dropout is common and fast. Of 1,192 repositories with ≥10 stars, 27.9%
+  [25.2, 30.6] stop updating tracked spec files within 90 days of their first spec commit while
+  code work continues, and 37.7% [34.7, 40.7] within 180 days. It is often temporary: 41.6% of
+  dropouts later return to specs. Tools differ (log-rank p = 3.6 × 10⁻⁵), driven by the smaller
+  named tools; native and retrofit adopters do not (p = 0.46). In a sample of 20 dropouts
+  labelled by AI assistants, 6 had moved their planning to files we do not track.
 - **RQ2.** Checkboxes are honest. Checked "create" tasks name an existing file 92.8% of the
   time, against 47.1% for unchecked ones (+45.8 points, 95% CI [33.2, 56.7]). An automatic
   "checked but missing" signal flags 4.5% of checked create/update tasks, but only 33% of 100
@@ -150,14 +147,14 @@ release does not ship as text.
 
 | RQ | SpecMine source and version | extra data |
 |---|---|---|
-| RQ1 | `spec_files`, `spec_file_commits` [TODO: Pranav: channel (Zenodo / Hugging Face) and version] | blobless git clones of every cohort repository, mined November 2026 |
+| RQ1 | `spec_files`, `spec_file_commits`  from the same Hugging Face revision as RQ2 | blobless git clones of every cohort repository, mined December 2026 |
 | RQ2 | Hugging Face Parquet mirror `ShyAgarwal/specmine`, revision `ca682c69` (Aug 25, 2026): `openspec_code_refs`, `openspec_artifact_files`, `spec_files` | blobless clones of the 66 validation repositories (Nov 13, 2026) |
 | RQ3 | Zenodo archive v1.0 (doi 10.5281/zenodo.22102779): `spec_files`, `spec_content_features`, `specs.jsonl.gz` | 500-repository sample for Kiro text |
 
 **Shared filters.** Every RQ removes forks, templates and archived repositories; keeps SDD
 tools only (SpecMine's path buckets `adhoc_other`, `docs_embedded` and `root_bare`, and agent
 command files that happen to be named `spec.md`, are dropped); and uses repositories with at
-least 10 stars as the main cohort, with sensitivity runs at ≥1 and ≥100 stars (RQ3 also ≥0).
+least 10 stars as the main cohort, with sensitivity runs at ≥1 and ≥100 stars (RQ1 only ≥100; RQ3 also ≥0).
 RQ2 also drops auto-generated app repositories and copied `tasks.md` files. Table 2 shows the
 resulting N for each RQ.
 
@@ -169,7 +166,7 @@ resulting N for each RQ.
 | SDD tool only | 23,720 | (OpenSpec only) | 392,855 / 38,705 |
 | de-duplicated, repo filters (fork, template, archived, app generator; tiny specs in RQ3) | 23,529 (has a first spec date) | 418,424 / 6,976 | (applied before the tool filter: 466,270 / 72,507) |
 | stars ≥ 10 | 1,231 | 52,059 / 511 | **52,697 / 1,340** |
-| analysis-specific | 1,192 analysed (9 no spec commit in git, 1 too young, 29 [TODO: Pranav: clone failed?]) | 37,233 task references / 442 (path-like, inside a checkbox item, tree resolved) | — |
+| analysis-specific | 1,192 analysed (21 no longer on GitHub, 6 too large to clone, 9 no spec commit in git, 3 too young) | 37,233 task references / 442 (path-like, inside a checkbox item, tree resolved) | — |
 | **main analysis N** | **1,192 repositories** | **37,233 references / 442 repos** | **52,697 specs / 1,340 repos** |
 
 **Shared statistics.** Specs, task references and commits cluster within repositories, and a
@@ -180,10 +177,11 @@ replication package. Proportions from manual validation use Wilson intervals [Wi
 agreement between raters uses Cohen's κ [Cohen60] read with the Landis–Koch bands [Landis77].
 RQ1 uses survival methods (§3.2).
 
-**Manual validation and AI assistance.** Each RQ validates its automatic signal by hand. Some
-first-round labels were assigned by AI assistants (Kiro in RQ2, Claude in RQ3); we say so
-wherever they are reported, and RQ2 adds a blind human second rater. [TODO: Pranav: who labels
-the RQ1 spot check.]
+**Validation and AI-assigned labels.** Each RQ checks its automatic signal against labelled
+samples. **Many of these labels were assigned by AI assistants, not people:** all labels in RQ1
+(Claude, with Codex as a second rater), the first round in RQ2 (Kiro) and all labels in RQ3
+(Claude). Only RQ2 has a human rater, who relabelled 20 cases blind. We repeat this wherever
+such labels are reported.
 
 ### 3.2 RQ1: spec dropout
 
@@ -191,11 +189,11 @@ the RQ1 spot check.]
 activity from SpecMine and development activity from elsewhere would make every repository look
 as if it dropped its specs right after the snapshot. We therefore re-mine every cohort repository
 from a blobless git clone, which gives both spec and development commits from one source up to
-the mining date (November 2026).
+the mining date (December 2026).
 
 **Definitions.** A *spec commit* is a non-bot, non-merge commit on the default branch that
 touches a path of any SDD tool (`.specify/`, `openspec/`, `.kiro/specs/`, `specs/**.md`, the
-smaller tools' folders) or a directory holding a SpecMine spec; because any tool counts, switching
+smaller tools' folders) or a markdown file in a directory holding a SpecMine spec; because any tool counts, switching
 tools is not dropout. A *development commit* is a non-bot, non-merge commit touching at least one
 non-spec, non-documentation, non-lockfile path. The clock starts at a repository's first spec
 commit. A *gap* is a fully observed window of G days (G = 90 main; 60 and 120 sensitivity) after
@@ -203,20 +201,23 @@ a spec commit with no further spec commit. The first gap ends spec-driving and i
 **spec dropout** if at least K = 5 development commits land in it, or **project dormant**
 otherwise. Repositories without a completed gap before the mining date are **censored**. The
 event time is the number of days from the first spec commit to the last spec commit before the
-gap. We also record *relapse* (a spec commit after the gap) and *removal* (the last spec commit
-only deletes spec files). *Native* adopters made their first spec commit within 14 days of
+gap. We also record *relapse* (a spec commit after the gap). *Native* adopters made their first spec commit within 14 days of
 creating the repository; the others are *retrofit*.
 
 **Analysis.** Dropout and dormancy are competing risks. We estimate cumulative incidence
-functions (Aalen–Johansen) for each, by tool group (OpenSpec, Spec Kit, generic `specs/`
+functions (Aalen–Johansen [Aalen78]) for each, by tool group (OpenSpec, Spec Kit, generic `specs/`
 folders, other named tools) and by adoption mode, and test differences with cause-specific
-log-rank tests [TODO: Pranav: survival references]. Kiro is not in the full run because its
+log-rank tests [Mantel66]. Cause-specific Cox models [Cox72] relate each outcome to tool, adoption mode, stars, and the number of authors and development commits in the 90 days before the first spec commit. Kiro is not in the full run because its
 repository metadata is not in the release.
 
 **Validation.** (1) Detector recall: before the cutoff, every commit SpecMine lists as touching a
-spec should be one our detector flags. (2) A manual spot check of 40 repositories stratified by
-outcome (dropout, dropout with relapse, dormant, censored; 10 each, seed 520) [TODO: Pranav:
-labels not yet in `out/spotcheck_full_G90.csv`].
+spec should be one our detector flags. (2) Detector precision: 90 commits that only our detector flags,
+stratified by path rule and weighted by how common each rule is. (3) Outcomes: 40 repositories
+stratified by outcome (dropout, dropout with relapse, dormant, censored; 10 each, seed 520).
+**No person labelled samples (2) and (3).** Claude labelled them from the commit diffs and the
+full commit list of each gap, using rules written beforehand (`rq1/LABELING_GUIDE.md`); we report
+its labels. Codex had labelled the same cases separately with a similar rule set, and we
+use its labels to measure agreement. Claude knew Codex's overall totals but not its case labels.
 
 ### 3.3 RQ2: checkbox honesty
 
@@ -283,27 +284,25 @@ by the same labeller.
 
 ### 4.1 RQ1: How often and how quickly do repositories drop their specs?
 
-**Spec dropout is common and early.** Of the 1,192 analysed repositories (G = 90), 491 (41.2%)
-dropped their specs while code work continued, 393 (33.0%) went dormant, and 308 (25.8%) were
+**Spec dropout is common and early.** Of the 1,192 analysed repositories (G = 90), 517 (43.4%)
+stopped updating specs while code work continued, 399 (33.5%) went dormant, and 276 (23.2%) were
 still spec-driving or too recent to tell (censored). Accounting for the competing risk,
-**27.4% of repositories drop their specs within 90 days of their first spec commit and 37.2%
-within 180 days**; 24.0% and 27.7% go dormant in the same windows. The median time to dropout is
-120 days. Dropout is not always final: 272 repositories made a spec commit again after a gap
-[TODO: Pranav: confirm the denominator of "relapsed"], and in 89 the last spec commit only
-deleted spec files.
+**27.9% [25.2, 30.6] of repositories stop updating tracked spec files within 90 days of their
+first spec commit and 37.7% [34.7, 40.7] within 180 days**; 23.9% and 27.4% go dormant in the same
+windows. Dropout is often temporary: 215 of the 517 (41.6%) made a spec commit again later.
 
 **Table 3. RQ1 outcomes by tool and adoption mode (G = 90 days, ≥10 stars).** CIF = cumulative
-incidence. Source: `out/summary_full_G90.csv`. [TODO: Pranav: add CIs]
+incidence. 95% CIs in brackets. Source: `out/summary_full_G90.csv`.
 
-| group | repos | dropout CIF 90 d | dropout CIF 180 d | dormant CIF 90 d | median days to dropout |
-|---|---|---|---|---|---|
-| OpenSpec | 589 | 25.2% | 33.8% | 26.4% | 133 |
-| Spec Kit | 338 | 30.1% | 39.4% | 23.5% | 110 |
-| generic `specs/` | 178 | 22.1% | 37.4% | 19.9% | 136 |
-| other named tools | 87 | 42.7% | 50.6% | 17.5% | 41 |
-| native adopters | 423 | 28.8% | 37.5% | 29.0% | 111 |
-| retrofit adopters | 769 | 26.7% | 37.1% | 21.2% | 124 |
-| **all** | **1,192** | **27.4%** | **37.2%** | **24.0%** | **120** |
+| group | repos | dropout CIF 90 d | dropout CIF 180 d | dormant CIF 180 d |
+|---|---|---|---|---|
+| OpenSpec | 587 | 25.2% [21.6, 29.0] | 34.0% [29.8, 38.2] | 31.1% |
+| Spec Kit | 341 | 30.9% [25.8, 36.1] | 40.3% [34.7, 45.8] | 25.3% |
+| generic `specs/` | 179 | 24.1% [17.5, 31.2] | 38.2% [30.4, 45.9] | 22.3% |
+| other named tools | 85 | 42.4% [31.7, 52.6] | 51.2% [40.3, 61.1] | 21.5% |
+| native adopters | 413 | 30.0% [25.5, 34.7] | 38.8% [34.0, 43.7] | 33.9% |
+| retrofit adopters | 779 | 26.8% [23.5, 30.2] | 37.2% [33.4, 40.9] | 23.9% |
+| **all** | **1,192** | **27.9% [25.2, 30.6]** | **37.7% [34.7, 40.7]** | **27.4%** |
 
 ![Figure 1](../out/figures/cif_tool_full_G90.png)
 **Figure 1.** *Repositories using the smaller named tools drop their specs fastest; the three
@@ -311,19 +310,27 @@ large tool groups overlap.* Cumulative incidence of spec dropout (left) and proj
 (right) by tool, G = 90 days, 1,192 repositories; bands are 95% confidence intervals.
 
 **Tools differ; adoption mode does not.** The cause-specific log-rank test for dropout by tool
-is significant (p = 3.4 × 10⁻⁶). Figure 1 shows the difference comes mainly from the 87
-repositories using smaller named tools (Conductor, MoAI, SpecWeave and others), 42.7% of which
-drop out within 90 days; OpenSpec, Spec Kit and generic `specs/` folders overlap within their
-confidence bands. Whether a repository adopted SDD at creation (native) or later (retrofit) makes
-no difference (p = 0.58).
+is significant (p = 3.6 × 10⁻⁵). In the Cox model, the 85 repositories using smaller named tools
+(Conductor, MoAI, SpecWeave and others) drop specs at about twice OpenSpec's rate (hazard ratio
+2.08 [1.53, 2.81]); Spec Kit is modestly higher (1.25 [1.02, 1.54]). Whether a repository adopted
+SDD at creation or later makes no detectable difference (HR 1.04 [0.83, 1.29]), and neither do stars,
+authors or earlier commits. The last three do predict dormancy (all p < 0.01), so dropping specs
+is not simply a sign of a fading project.
 
-**Sensitivity and validation.** With a 60-day gap, 31.8% drop out within 90 days; with a 120-day
-gap, 24.9%. The tool effect holds at both (p = 2.6 × 10⁻⁵ and 1.0 × 10⁻³) and adoption mode stays
-non-significant (p = 0.77 and 0.76). The spec-commit detector finds 99.1% of the spec commits
-SpecMine lists before its cutoff; it also flags about 2.8 times as many commits as SpecMine lists,
-because it counts sibling files such as `plan.md` and `tasks.md`, which can only lengthen
-spec-driving and so makes dropout estimates conservative. [TODO: Pranav: star sensitivity
-(≥1, ≥100) results; manual spot-check results for 40 repositories.]
+**Sensitivity.** 180-day dropout is 39.9% with a 60-day gap, 35.8% with a 120-day gap and 41.4%
+[35.4, 47.3] at ≥100 stars, where the tool difference is no longer significant (p = 0.11, n = 315).
+It depends more on how much code work counts as continued development: 55.3% at K = 1 and 29.6% at
+K = 10.
+
+**Validation (AI-assigned labels, no human rater).** The detector finds 98.7% of the spec commits
+SpecMine lists before its cutoff. It also flags about three times as many commits, because it
+counts sibling files such as `plan.md` and `tasks.md`; of 90 such commits, 81 are real spec
+activity, or 94.1% [81.9, 96.6] weighted by path rule. All 10 dormant and all 10 censored
+repositories were classified correctly. Of 20 dropouts, only 10 (50% [30, 70]) are true dropouts;
+6 moved their planning to files we do not track, such as a `plans/` folder, 3 had finished their
+feature and only made fixes, and 1 was unclear. The two AI raters agreed well on commits (95.6%,
+κ = 0.79) but poorly on dropouts (11 of 20, κ = 0.25), so the 50% is a rough figure. **We therefore
+read 37.7% as the share that stop updating tracked spec files, not the share that stop planning.**
 
 ### 4.2 RQ2: Do checked tasks point to code that exists?
 
@@ -433,9 +440,7 @@ changing the conclusion. The ordering of tools holds at ≥0, ≥1 and ≥100 st
 
 The three RQs give a consistent picture. When teams keep using SDD, their specs are reliable in
 the strong sense: a checked task almost always names code that exists (RQ2), and specs are
-almost never left with human placeholders (RQ3). What lags is maintenance. A quarter of
-repositories stop updating their specs within three months while their code keeps changing
-(RQ1), and within the specs that are kept, the bookkeeping trails the code: boxes stay unchecked
+almost never left with human placeholders (RQ3). What lags is maintenance. Over a quarter of repositories stop updating tracked spec files within three months while their code keeps changing, though some plan elsewhere and many return (RQ1), and within the specs that are kept, the bookkeeping trails the code: boxes stay unchecked
 after the file exists, changes are archived with their test tasks still open, and fully done
 changes are never archived (RQ2). This matches the practitioners' account that specs are checked
 against code when a change completes, not over time [SpecMine]: at the moment of completion the
@@ -458,10 +463,9 @@ manual validation: RQ2's raw false-tick rate fell by two thirds once validated.
 **Construct validity.** File existence does not show that a task was implemented correctly,
 particularly for update tasks; we treat it as a necessary condition. A marker line is a proxy for
 unfinished text (24% of RQ3's residual flags are sentences about markers, so rates are upper
-bounds). Dropout is defined by thresholds (G, K); we vary G from 60 to 120 days. RQ2's lagging-box
+bounds). Dropout is defined by thresholds (G, K); the rate changes little with G but ranges from 30% to 55% as K goes from 10 to 1. RQ2's lagging-box
 rate and the open-item categories are not manually validated, and suffix path matching makes
-"exists" generous for short paths, so delete results are inconclusive. The RQ1 detector counts
-sibling files as spec activity, which can only delay dropout.
+"exists" generous for short paths, so delete results are inconclusive. The RQ1 detector misses planning outside tool folders, which overstates how many teams stop planning (6 of 20 sampled dropouts), and counts some tool scaffolding as spec work; ignoring commits that touch only scaffolding leaves 180-day dropout at 37.8%.
 
 **Internal validity.** In RQ2 the checked state comes from the July crawl while existence comes
 from the anchor commit; for active changes this misclassifies code that arrived later, which
@@ -471,17 +475,15 @@ round 2. Bot commits are removed by name patterns, but agent-authored commits co
 development (RQ1) and agent-written specs count as human text (RQ3).
 
 **Conclusion validity.** Counts cluster in large repositories, so all intervals resample
-repositories and validation samples cap cases per repository. Several first-round labels were
-assigned by AI assistants; RQ2 has a blind human second rater (κ = 0.93), RQ3 has only a
-same-labeller spot check, and [TODO: Pranav: RQ1 spot check]. χ² and McNemar p-values assume
+repositories and validation samples cap cases per repository. Many labels were assigned by AI assistants and may share systematic errors that agreement between them cannot reveal. RQ2 has a blind human second rater (κ = 0.93), RQ3 has only a same-labeller spot check, and RQ1 has two AI raters, no human one, and low agreement on dropouts (κ = 0.25). χ² and McNemar p-values assume
 independent observations and are optimistic; the bootstrap intervals are the primary evidence.
 Tool contrasts compare different repositories and are descriptive, not causal. Groups with
 fewer than about 20 repositories are not interpreted.
 
 **External validity.** SpecMine only holds specs present at crawl time: repositories that deleted
-their specs before July 2026 are missing, so RQ1 dropout rates are lower bounds and RQ3 rates
+their specs before July 2026 are missing, which pushes RQ1 dropout down, and RQ3 rates
 describe surviving specs. Most adoption happened in 2026, so follow-up is short; RQ1 uses
-censoring and extends follow-up to November 2026. The main cohort is popular repositories
+censoring and extends follow-up to December 2026. The main cohort is popular repositories
 (≥10 stars); sensitivity runs at other thresholds give the same conclusions. RQ2 covers OpenSpec
 only, and Kiro appears in RQ3 on the sample only and not in RQ1.
 
@@ -495,18 +497,16 @@ repository paths without author identities.
 ## 6 Conclusion
 
 We measured three ways in which spec-driven plans can lag code, on SpecMine v1.0 extended with
-git history to November 2026. Specs are dropped often and early (27.4% of repositories within
-90 days while code continues), but the specs that remain are honest: checked tasks name existing
+git history to December 2026. Updates to tracked specs often stop early (27.9% of repositories within 90 days while code continues), but the specs that remain are honest: checked tasks name existing
 code (92.8% vs 47.1%), validated false ticks are about 1.5%, and human-left unfinished markers
 are rare (0.6% once tool text is removed). The lag is in maintenance and bookkeeping: unchecked
 boxes for finished work, archived changes with open tasks, and abandoned specs. Our replication
 package pins the data versions and contains the scripts for every table and figure and all
 validation sheets.
 
-**Future work.** Validate the lagging-box signal and RQ1's outcome classes by hand; check update
+**Future work.** Have people label the RQ1 samples and the lagging-box signal; track planning files outside tool folders; check update
 tasks against diffs rather than file existence; link task checks to the commits and pull requests
-that change the named files; extend RQ1 and RQ2 to Kiro once full-corpus text and metadata are
-available; and model what predicts dropout (tool, team size, adoption mode) with a Cox model.
+that change the named files; extend RQ1 and RQ2 to Kiro once full-corpus text and metadata are available.
 
 ## References
 
@@ -520,7 +520,7 @@ available; and model what predicts dropout (tool, team size, adoption mode) with
 - [Landis77] J. R. Landis, G. G. Koch. The measurement of observer agreement for categorical data.
   *Biometrics* 33(1):159–174, 1977.
 - [Miller19] C. Miller, D. G. Widder, C. Kästner, B. Vasilescu. Why do people give up FLOSSing? A
-  study of contributor disengagement in open source. In *Proc. OSS*, 2019. [TODO: Pranav: keep?]
+  study of contributor disengagement in open source. In *Proc. OSS*, 2019.
 - [Potdar14] A. Potdar, E. Shihab. An exploratory study on self-admitted technical debt. In
   *Proc. ICSME*, pp. 91–100, 2014.
 - [SpecMine] S. Agarwal, A. Singhal, T. Breaux, B. Vasilescu. SpecMine: A large-scale corpus of
@@ -533,7 +533,12 @@ available; and model what predicts dropout (tool, team size, adoption mode) with
   inconsistencies. In *Proc. ICPC*, 2019.
 - [Wilson27] E. B. Wilson. Probable inference, the law of succession, and statistical inference.
   *J. American Statistical Association* 22(158):209–212, 1927.
-- [TODO: Pranav: Kaplan–Meier (1958), Aalen–Johansen (1978), log-rank / Gray's test references.]
+- [Aalen78] O. O. Aalen, S. Johansen. An empirical transition matrix for non-homogeneous Markov
+  chains based on censored observations. *Scandinavian J. of Statistics* 5(3):141–150, 1978.
+- [Cox72] D. R. Cox. Regression models and life-tables. *J. Royal Statistical Society B*
+  34(2):187–220, 1972.
+- [Mantel66] N. Mantel. Evaluation of survival data and two new rank order statistics arising in
+  its consideration. *Cancer Chemotherapy Reports* 50(3):163–170, 1966.
 - Tools: OpenSpec (github.com/Fission-AI/OpenSpec), GitHub Spec Kit (github.com/github/spec-kit),
   AWS Kiro (kiro.dev).
 
@@ -552,10 +557,11 @@ All team members agreed on this statement. [TODO: team: confirm]
   - Wrote the shared report material and the RQ2 material; presents the introduction, design and
     RQ2 slides. [TODO: Prajwal: confirm sections]
 - **Pranav Kumaar Sridhar**
-  - [TODO: Pranav] Built the RQ1 cohort (`rq1/cohort.py`) and the git mining of cohort repositories
-    past the snapshot (`rq1/mine_git.py`); designed and ran the competing-risks survival analysis
-    and produced Table 3 and Figure 1 (`rq1/survival.py`); validated the spec-commit detector
-    (`rq1/validate.py`); presents the RQ1 slides.
+  - Designed RQ1 and directed its implementation in `rq1/`: the cohort, the git mining of 1,204
+    repositories past the snapshot, the competing-risks survival analysis, the Cox models and the
+    sensitivity runs; produced Table 3 and Figure 1.
+  - Directed the RQ1 validation; its labels were assigned by AI assistants. Presents the RQ1
+    slides. [TODO: Pranav: confirm]
 - **Nitish Rathore**
   - Designed RQ3 and implemented it in `rq3/`: the unfinished-marker flags, the tool-text catalogue
     and stripping, repository-bootstrap rates by tool and role, star sensitivity and the
@@ -567,17 +573,14 @@ All team members agreed on this statement. [TODO: team: confirm]
 **Use of AI assistants.** The RQ2 code was written with the AI coding assistant Kiro, directed by
 P. Arage; Kiro also assigned the first-round RQ2 validation labels (100 cases, 60 tags), which a
 human re-labelled in part (20 cases, blind). RQ3 validation labels were assigned by Claude and
-spot-checked by the same labeller. [TODO: Pranav: RQ1.] This report and the slides were drafted
+spot-checked by the same labeller. The RQ1 code was written with the AI coding assistant Claude, directed by P. K. Sridhar; a second assistant, Codex, audited it and found an error in how the spot-check sample was drawn, since fixed. All RQ1 validation labels (90 commits, 40 repositories) were assigned by Claude (reported) and Codex (agreement only); no person labelled any RQ1 case. This report and the slides were drafted
 by an AI agent from the team's notes in `report/` and then reviewed and edited by the team.
 
 ---
 
 ### Open items before submission (remove this list from the PDF)
 
-1. **Pranav:** add `report/rq1.md` or fill these directly: RQ1 data channel and version (Table 1);
-   the 29 cohort repositories not analysed (Table 2); CIs for Table 3; denominator of "relapsed";
-   star sensitivity (≥1, ≥100); manual spot-check results and who labelled; survival references;
-   keep or drop [Miller19]; AI use in RQ1; contributions entry.
+1. **Pranav:** confirm the contributions entry and the AI-use statement for RQ1.
 2. **Prajwal, Nitish:** confirm the report sections and slides each of you writes or presents.
 3. **Team:** agree on the contributions statement; render to PDF (11 pt, 1-inch margins, letter)
    and check the 10-page limit. The draft is about 6,300 words including tables, plus 3 figures, which
