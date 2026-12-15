@@ -1,0 +1,19 @@
+{
+  "specmine_commits": 20836,
+  "specmine_on_default_branch": 19698,
+  "recall_broad": 0.9866483906995634,
+  "recall_strict": 0.857498223169865,
+  "ours_broad": 61339,
+  "ours_strict": 50868,
+  "share_of_ours_specmine_lists": 0.3168457262100784,
+  "repos_recall_below_0.8": 10,
+  "extra_by_rule": {
+    "openspec": 18823,
+    "generic_md": 7931,
+    "small_tool": 6577,
+    "speckit_feature": 6516,
+    "speckit_dir": 1515,
+    "kiro": 536,
+    "extra_dir": 6
+  }
+}

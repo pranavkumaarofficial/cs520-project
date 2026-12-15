@@ -141,9 +141,13 @@ def cif_plot(df: pd.DataFrame, by: str, title: str, path) -> None:
     plt.close(fig)
 
 
-def cif_at(d: pd.DataFrame, ev: int, h: float) -> tuple[float, float, float]:
-    """Aalen-Johansen cumulative incidence of event `ev` at day h, with 95% CI."""
-    aj = AalenJohansenFitter(calculate_variance=True, seed=0).fit(d.days, d.event, event_of_interest=ev)
+def fit_cif(d: pd.DataFrame, ev: int) -> AalenJohansenFitter:
+    """Aalen-Johansen fit for event `ev`. The variance is slow (seconds), so fit once per event."""
+    return AalenJohansenFitter(calculate_variance=True, seed=0).fit(d.days, d.event, event_of_interest=ev)
+
+
+def cif_at(aj: AalenJohansenFitter, h: float) -> tuple[float, float, float]:
+    """Cumulative incidence at day h, with 95% CI."""
     cif, ci = aj.cumulative_density_.iloc[:, 0], aj.confidence_interval_
     idx = cif.index <= h
     if not idx.any():
@@ -160,9 +164,10 @@ def summarize(df: pd.DataFrame, by: str) -> pd.DataFrame:
                "dormant": int((d.event == 2).sum()), "censored": int((d.event == 0).sum()),
                "one_shot": int(((d.event > 0) & (d.spec_commits_before == 1)).sum()),
                "relapsed": int(d.relapse.sum()), "removed": int(d.removed.sum())}
+        fits = {ev: fit_cif(d, ev) for ev in (1, 2)}
         for h in (90, 180, 365):
             for ev in (1, 2):
-                est, lo, hi = cif_at(d, ev, h)
+                est, lo, hi = cif_at(fits[ev], h)
                 row[f"cif{ev}_{h}d"] = round(est, 3)
                 row[f"cif{ev}_{h}d_ci"] = f"[{lo:.3f}, {hi:.3f}]"
         km = KaplanMeierFitter().fit(d.days, d.event == 1)

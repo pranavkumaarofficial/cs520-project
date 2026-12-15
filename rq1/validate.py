@@ -115,6 +115,8 @@ def spot_sample(name: str, gap: int, per: int = 10, seed: int = 520) -> pd.DataF
     s = pd.concat(parts)
     s["url"] = "https://github.com/" + s.repo_name + "/commits"
     s["last_spec_before_gap"] = pd.to_datetime(s.t0) + pd.to_timedelta(s["days"], unit="D")
+    # `days` is a float, so undo its sub-second error: git dates are whole seconds.
+    s["last_spec_before_gap"] = s.last_spec_before_gap.dt.round("s")
     cols = ["stratum", "repo_name", "url", "tool", "t0", "last_spec_before_gap", "dev_in_window",
             "relapse", "removed"]
     path = OUT / f"spotcheck_{name}_G{gap}.csv"
