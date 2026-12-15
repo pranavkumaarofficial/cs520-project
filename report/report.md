@@ -580,5 +580,5 @@ by an AI agent from the team's notes in `report/` and then reviewed and edited b
    keep or drop [Miller19]; AI use in RQ1; contributions entry.
 2. **Prajwal, Nitish:** confirm the report sections and slides each of you writes or presents.
 3. **Team:** agree on the contributions statement; render to PDF (11 pt, 1-inch margins, letter)
-   and check the 10-page limit. The draft is about 5,600 words plus 5 tables and 3 figures, which
-   should be close to 10 pages; if it is over, cut §2 first, then the RQ3 Spec Kit paragraph.
+   and check the 10-page limit. The draft is about 6,300 words including tables, plus 3 figures, which
+   may run slightly over 10 pages; if it is over, cut §2 first, then the RQ3 Spec Kit paragraph.
