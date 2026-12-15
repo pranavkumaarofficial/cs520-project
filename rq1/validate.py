@@ -109,7 +109,8 @@ def agreement(name: str, data_dir: Path, sample_n: int = 100, seed: int = 520):
 
 def spot_sample(name: str, gap: int, per: int = 10, seed: int = 520) -> pd.DataFrame:
     o = pd.read_parquet(OUT / f"outcomes_{name}_G{gap}.parquet").query("status == 'ok'")
-    strata = {"dropout": o[(o.event == 1) & ~o.relapse], "dropout_relapsed": o[(o.event == 1) & o.relapse],
+    strata = {"dropout": o[(o.event == 1) & o.relapse.eq(False)],
+              "dropout_relapsed": o[(o.event == 1) & o.relapse.eq(True)],
               "dormant": o[o.event == 2], "censored": o[o.event == 0]}
     parts = [d.sample(min(per, len(d)), random_state=seed).assign(stratum=s) for s, d in strata.items()]
     s = pd.concat(parts)
